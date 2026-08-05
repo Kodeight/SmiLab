@@ -1,0 +1,6 @@
+{
+  "name": "SmiLab",
+  "description": "Enterprise-grade Apple-inspired dental clinic platform with online appointment booking, patient management, admin analytics, and AI consultation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
