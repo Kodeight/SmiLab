@@ -92,7 +92,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
         </div>
 
         {/* Interactive Tabbed Service Card Container */}
-        <div className="bg-slate-50/70 border border-slate-200/80 rounded-3xl p-4 sm:p-6 lg:p-8 shadow-xl shadow-slate-900/5 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <div className="liquid-glass border border-slate-200/80 rounded-[28px] p-4 sm:p-6 lg:p-8 shadow-xl shadow-slate-900/5 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           
           {/* Left Sidebar Tabs */}
           <div className="lg:col-span-4 flex flex-col gap-2">

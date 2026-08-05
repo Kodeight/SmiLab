@@ -45,7 +45,7 @@ export const DoctorsSection: React.FC<DoctorsSectionProps> = ({
           {doctors.map(doc => (
             <div
               key={doc.id}
-              className="bg-white rounded-3xl border border-slate-200/80 p-4 shadow-sm hover:shadow-xl hover:border-blue-200 transition-all flex flex-col justify-between group"
+              className="liquid-glass-card rounded-[28px] p-4 flex flex-col justify-between group"
             >
               <div className="space-y-3 cursor-pointer" onClick={() => setSelectedDoctor(doc)}>
                 {/* Avatar Photo */}

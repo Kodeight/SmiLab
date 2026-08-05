@@ -44,7 +44,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header id="main-header" className="sticky top-4 z-50 px-4 max-w-7xl mx-auto transition-all">
-      <div className="bg-white/80 backdrop-blur-2xl border border-slate-200/80 shadow-lg shadow-slate-900/5 rounded-full px-5 py-3 flex items-center justify-between">
+      <div className="liquid-glass rounded-full px-5 py-3 flex items-center justify-between shadow-xl shadow-slate-900/5">
         
         {/* Brand Logo */}
         <div

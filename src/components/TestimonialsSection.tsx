@@ -27,7 +27,7 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({ testim
           {testimonials.map(item => (
             <div
               key={item.id}
-              className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs hover:shadow-xl hover:border-blue-200 transition-all flex flex-col justify-between space-y-4"
+              className="liquid-glass-card rounded-[28px] p-6 sm:p-7 flex flex-col justify-between space-y-4"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">

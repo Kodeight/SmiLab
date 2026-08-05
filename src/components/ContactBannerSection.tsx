@@ -11,7 +11,7 @@ export const ContactBannerSection: React.FC<ContactBannerSectionProps> = ({ onBo
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Banner Container */}
-        <div className="relative rounded-3xl overflow-hidden bg-slate-900 text-white p-6 sm:p-10 lg:p-12 shadow-2xl border border-slate-800">
+        <div className="relative rounded-[28px] overflow-hidden liquid-glass-dark text-white p-6 sm:p-10 lg:p-12 shadow-2xl">
           
           {/* Background image blur overlay */}
           <div className="absolute inset-0 z-0 opacity-20 pointer-events-none">

@@ -82,7 +82,7 @@ export const WhyChooseSection: React.FC<WhyChooseSectionProps> = ({ onLearnMoreA
                 return (
                   <div
                     key={idx}
-                    className="p-4 sm:p-5 rounded-2xl bg-white/80 border border-slate-200/60 shadow-xs hover:shadow-md hover:border-blue-200 transition-all flex items-start gap-4"
+                    className="p-4 sm:p-5 rounded-2xl liquid-glass-card flex items-start gap-4"
                   >
                     <div className={`p-3 rounded-2xl ${feat.iconBg} shrink-0`}>
                       <Icon className="w-6 h-6" />

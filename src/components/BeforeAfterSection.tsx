@@ -46,7 +46,7 @@ export const BeforeAfterSection: React.FC = () => {
         </div>
 
         {/* Interactive Comparison Slider */}
-        <div className="max-w-3xl mx-auto bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-6 shadow-2xl space-y-4">
+        <div className="max-w-3xl mx-auto liquid-glass rounded-[28px] border border-slate-200/80 p-4 sm:p-6 shadow-2xl space-y-4">
           
           <div className="flex items-center justify-between px-2">
             <div>

@@ -28,8 +28,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenBookingWithParam
           {/* Background Ambient Glows & Background Image */}
           <div className="absolute top-0 right-0 w-full md:w-3/5 h-full z-0 opacity-90 pointer-events-none overflow-hidden rounded-r-3xl">
             <img
-              src="/src/assets/images/hero_smiling_woman_1785945190226.jpg"
-              alt="Smiling Woman SmiLab Dental Care"
+              src="/src/assets/images/hero_smile_bg_1785947639735.jpg"
+              alt="Radiant Smile Dental Care SmiLab"
               className="w-full h-full object-cover object-center md:object-top"
               referrerPolicy="no-referrer"
             />
