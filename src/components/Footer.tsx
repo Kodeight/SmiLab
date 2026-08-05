@@ -1,5 +1,6 @@
 import React from 'react';
 import { Sparkles, ArrowUp, Instagram, Facebook, Twitter, Youtube } from 'lucide-react';
+import { ToothLogoBadge } from './ToothLogo';
 
 interface FooterProps {
   onNavigate: (view: string) => void;
@@ -25,11 +26,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
                 onNavigate('home');
                 scrollToTop();
               }}
-              className="flex items-center gap-3 cursor-pointer select-none"
+              className="flex items-center gap-3 cursor-pointer group select-none"
             >
-              <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-blue-600 to-sky-400 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-                <Sparkles className="w-5 h-5" />
-              </div>
+              <ToothLogoBadge />
               <div>
                 <span className="font-bold text-lg tracking-tight text-slate-900 font-sans block leading-none">
                   Smi<span className="text-blue-600">Lab</span>

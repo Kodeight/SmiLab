@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Sparkles, Calendar, Menu, X, Shield, ChevronRight, User } from 'lucide-react';
+import { ToothLogoBadge } from './ToothLogo';
 import { UserRole } from '../types';
 
 interface NavbarProps {
@@ -51,9 +52,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           className="flex items-center gap-3 cursor-pointer group select-none"
           id="brand-logo"
         >
-          <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-blue-600 via-blue-500 to-sky-400 flex items-center justify-center text-white shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
-            <Sparkles className="w-5 h-5" />
-          </div>
+          <ToothLogoBadge />
           <div>
             <span className="font-bold text-lg tracking-tight text-slate-900 font-sans block leading-none">
               Smi<span className="text-blue-600">Lab</span>
