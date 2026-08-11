@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { X, Calendar, Clock, CheckCircle2, User, ShieldCheck, ArrowRight, ArrowLeft, Mail, Phone, AlertCircle } from 'lucide-react';
 import { Doctor, DentalService, Appointment } from '../types';
+import motionPresets from '../config/motionPresets';
 
 interface AppointmentModalProps {
   isOpen: boolean;
@@ -112,8 +114,11 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
   const selectedService = services.find(s => s.id === selectedServiceId);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md animate-in fade-in">
-      <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 border border-slate-200 shadow-2xl relative space-y-6 max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md">
+      <motion.div
+        {...motionPresets.materialize}
+        className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 border border-slate-200 shadow-2xl relative space-y-6 max-h-[92vh] overflow-y-auto"
+      >
         
         {/* Close button */}
         <button
@@ -149,22 +154,49 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
         {step === 1 && (
           <div className="space-y-5 animate-in fade-in">
             <div className="space-y-3">
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                1. Choose Treatment Service
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="flex items-center justify-between">
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  1. Choose Treatment Service
+                </label>
+                <span className="text-[11px] text-blue-600 font-bold bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200/60">
+                  {services.length} Services Available
+                </span>
+              </div>
+
+              {/* Service Quick Dropdown */}
+              <select
+                id="modal-service-dropdown"
+                value={selectedServiceId}
+                onChange={e => setSelectedServiceId(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all cursor-pointer"
+              >
+                {services.map(s => (
+                  <option key={s.id} value={s.id}>
+                    {s.title} ({s.category}) — {s.priceEstimate} ({s.durationMinutes} mins)
+                  </option>
+                ))}
+              </select>
+
+              {/* Service Option Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-48 overflow-y-auto pr-1 custom-scrollbar">
                 {services.map(s => (
                   <button
                     key={s.id}
+                    type="button"
                     onClick={() => setSelectedServiceId(s.id)}
-                    className={`p-3.5 rounded-2xl border text-left transition-all ${
+                    className={`p-3 rounded-2xl border text-left transition-all ${
                       selectedServiceId === s.id
-                        ? 'border-blue-600 bg-blue-50/70 text-blue-900 font-bold shadow-xs'
+                        ? 'border-blue-600 bg-blue-50/80 text-blue-900 font-bold shadow-2xs'
                         : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                     }`}
                   >
-                    <div className="text-sm font-bold truncate">{s.title}</div>
-                    <div className="text-xs text-slate-500 mt-1 font-normal">{s.priceEstimate} • {s.durationMinutes}m</div>
+                    <div className="flex items-center justify-between gap-1">
+                      <div className="text-xs font-bold truncate">{s.title}</div>
+                      <span className="text-[10px] uppercase font-semibold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded-md">
+                        {s.category}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-500 mt-1 font-normal">{s.priceEstimate} • {s.durationMinutes}m</div>
                   </button>
                 ))}
               </div>
@@ -439,7 +471,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
           </div>
         )}
 
-      </div>
+      </motion.div>
     </div>
   );
 };

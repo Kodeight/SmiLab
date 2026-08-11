@@ -16,10 +16,10 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({ testim
             PATIENT STORIES
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight font-sans mb-3">
-            Loved by 2,000+ Happy Smiles
+            Loved by 2,000+ Happy Patients
           </h2>
           <p className="text-slate-600 text-sm sm:text-base">
-            Read real, unedited reviews from patients who experienced our Apple-quality dental platform.
+            Read real, unedited reviews from patients who experienced gentle care at SmiLab.
           </p>
         </div>
 
@@ -27,7 +27,7 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({ testim
           {testimonials.map(item => (
             <div
               key={item.id}
-              className="liquid-glass-card rounded-[28px] p-6 sm:p-7 flex flex-col justify-between space-y-4"
+              className="apple-card rounded-[28px] p-6 sm:p-7 flex flex-col justify-between space-y-4"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
@@ -36,7 +36,7 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({ testim
                       <Star key={i} className="w-4 h-4 fill-amber-500" />
                     ))}
                   </div>
-                  <Quote className="w-6 h-6 text-slate-200" />
+                  <Quote className="w-6 h-6 text-slate-300" />
                 </div>
 
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed italic">
@@ -69,3 +69,4 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({ testim
     </section>
   );
 };
+

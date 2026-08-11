@@ -1,14 +1,95 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
   <defs>
-    <linearGradient id="blueGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#2563eb" />
-      <stop offset="50%" stop-color="#3b82f6" />
-      <stop offset="100%" stop-color="#38bdf8" />
+    <!-- Main Tooth Ribbon Blue Gradient -->
+    <linearGradient id="toothGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="45%" stop-color="#0284C7" />
+      <stop offset="85%" stop-color="#0066FF" />
+      <stop offset="100%" stop-color="#0040C0" />
     </linearGradient>
+
+    <!-- Translucent Overlay Gradient for 3D Loop -->
+    <linearGradient id="overlayGradient" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.9" />
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#0284C7" stop-opacity="0.95" />
+    </linearGradient>
+
+    <!-- Highlight Shine Gradient -->
+    <linearGradient id="shineGradient" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.85" />
+      <stop offset="50%" stop-color="#7DD3FC" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#0284C7" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Sparkle Star Glow Filter -->
+    <filter id="starGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
   </defs>
-  <rect x="0" y="0" width="64" height="64" rx="18" fill="url(#blueGrad)" />
-  <g transform="translate(12, 12) scale(1.666)" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M12 2.25C8.8 2.25 6.2 4.15 6.2 7.5C6.2 10.8 7.2 15.2 8.1 18.2C8.6 19.8 9.7 21.75 11 21.75C11.6 21.75 11.8 20.2 12 18.8C12.2 20.2 12.4 21.75 13 21.75C14.3 21.75 15.4 19.8 15.9 18.2C16.8 15.2 17.8 10.8 17.8 7.5C17.8 4.15 15.2 2.25 12 2.25Z" fill="rgba(255,255,255,0.25)" />
-    <path d="M10 8.5C10.5 7.8 11.2 7.5 12 7.5C12.8 7.5 13.5 7.8 14 8.5" />
+
+  <!-- Background Canvas for Tab Visibility -->
+  <rect width="512" height="512" rx="128" fill="#FFFFFF" opacity="0" />
+
+  <g transform="translate(16, 16)">
+    <!-- Main Outer Tooth Contour (Left Lobe, Right Lobe, Bottom Twin Roots) -->
+    <path
+      d="M240 65 
+         C 160 15, 80 50, 65 140
+         C 50 230, 85 330, 125 410
+         C 140 440, 175 440, 185 400
+         C 200 340, 225 320, 240 320
+         C 255 320, 280 340, 295 400
+         C 305 440, 340 440, 355 410
+         C 395 330, 430 230, 415 140
+         C 400 50, 320 15, 240 65 Z"
+      fill="url(#toothGradient)"
+    />
+
+    <!-- Translucent Swirling Front Ribbon Overlay -->
+    <path
+      d="M 120 140 
+         C 170 80, 310 80, 360 140
+         C 410 200, 390 280, 320 310
+         C 270 330, 210 320, 160 270
+         C 110 220, 90 170, 120 140 Z"
+      fill="url(#overlayGradient)"
+      opacity="0.85"
+    />
+
+    <!-- Inner Tooth Cutout / Arch (Negative Space creating 3D loop) -->
+    <path
+      d="M 240 120
+         C 280 120, 320 150, 310 200
+         C 300 240, 260 260, 240 260
+         C 220 260, 180 240, 170 200
+         C 160 150, 200 120, 240 120 Z"
+      fill="#FFFFFF"
+    />
+
+    <!-- Top Specular Shine Curves -->
+    <path
+      d="M 140 100 
+         C 180 60, 300 60, 340 100
+         C 290 85, 190 85, 140 100 Z"
+      fill="url(#shineGradient)"
+    />
+
+    <!-- Left Root Highlight -->
+    <path
+      d="M 95 240 
+         C 110 320, 140 380, 155 400
+         C 145 370, 120 310, 110 240 Z"
+      fill="#FFFFFF"
+      opacity="0.4"
+    />
+
+    <!-- 4-Point Sparkle Star on Upper Right Tooth Loop -->
+    <g transform="translate(385, 165)" filter="url(#starGlow)">
+      <!-- Vertical Blade -->
+      <path d="M 0 -32 C 2 -10, 10 -2, 32 0 C 10 2, 2 10, 0 32 C -2 10, -10 2, -32 0 C -10 -2, -2 -10, 0 -32 Z" fill="#00C6FF" />
+      <path d="M 0 -22 C 1 -7, 7 -1, 22 0 C 7 1, 1 7, 0 22 C -1 7, -7 1, -22 0 C -7 -1, -1 -7, 0 -22 Z" fill="#FFFFFF" />
+    </g>
   </g>
 </svg>

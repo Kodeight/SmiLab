@@ -136,6 +136,71 @@ export const initialServices: DentalService[] = [
     durationMinutes: 75,
     popular: false,
     benefits: ['Custom Digital Smile Design', 'Stain Resistant Porcelain', 'Minimal Tooth Preparation', 'Natural Light Translucency']
+  },
+  {
+    id: 'srv-6',
+    title: 'Root Canal Therapy',
+    category: 'Endodontics',
+    shortDesc: 'Microscopic precision endodontic treatment to relieve tooth nerve pain and save natural teeth.',
+    fullDesc: 'Save damaged or infected teeth with painless microscopic root canal therapy using gentle laser sterilization and biocompatible sealing.',
+    iconName: 'Activity',
+    image: 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=800&q=80',
+    priceEstimate: '$650 - $1,100',
+    durationMinutes: 60,
+    popular: false,
+    benefits: ['Painless Microscopic Precision', 'Saves Natural Tooth Structure', 'Laser Canal Disinfection', 'Same-Day Crown Integration']
+  },
+  {
+    id: 'srv-7',
+    title: 'Pediatric Dentistry',
+    category: 'Pediatric',
+    shortDesc: 'Fun, gentle, and child-friendly dental care designed to foster lifelong healthy smiles.',
+    fullDesc: 'Specialized pediatric oral health checks, cavity prevention sealants, gentle cleanings, and anxiety-free visits for children of all ages.',
+    iconName: 'Heart',
+    image: 'https://images.unsplash.com/photo-1594824813566-78853d49f05a?auto=format&fit=crop&w=800&q=80',
+    priceEstimate: '$90 - $180',
+    durationMinutes: 30,
+    popular: false,
+    benefits: ['Child-Friendly Soothing Lounge', 'Preventative Enamel Sealants', 'Gentle No-Drill Care', 'Fun Educational Rewards']
+  },
+  {
+    id: 'srv-8',
+    title: 'Emergency Dental Care',
+    category: 'Emergency',
+    shortDesc: 'Same-day immediate treatment for severe toothaches, cracked teeth, or oral trauma.',
+    fullDesc: 'Immediate relief when you need it most. Our emergency team provides priority same-day scheduling for acute pain, broken crowns, or tooth trauma.',
+    iconName: 'Zap',
+    image: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=800&q=80',
+    priceEstimate: '$150 - $300',
+    durationMinutes: 45,
+    popular: true,
+    benefits: ['Priority Same-Day Slots', 'Immediate Pain Relief Protocol', 'On-Site 3D Diagnostics', '24/7 Care Hotline Access']
+  },
+  {
+    id: 'srv-9',
+    title: 'Periodontal & Gum Care',
+    category: 'Periodontics',
+    shortDesc: 'Advanced deep cleaning, laser gum therapy, and periodontal health maintenance.',
+    fullDesc: 'Restore gum health and halt periodontal disease with ultrasonic scaling, root planing, and non-invasive diode laser decontamination.',
+    iconName: 'Shield',
+    image: 'https://images.unsplash.com/photo-1600170311833-c2cf5280ce49?auto=format&fit=crop&w=800&q=80',
+    priceEstimate: '$200 - $450',
+    durationMinutes: 45,
+    popular: false,
+    benefits: ['Deep Ultrasonic Scaling', 'Laser Gum Therapy', 'Halts Bone Loss', 'Improves Breath Freshness']
+  },
+  {
+    id: 'srv-10',
+    title: 'Wisdom Teeth & Extractions',
+    category: 'Surgical',
+    shortDesc: 'Gentle, comfortable extraction of impacted wisdom teeth or non-restorable teeth.',
+    fullDesc: 'Painless removal of impacted wisdom teeth using 3D panoramic imaging and optional conscious sedation for maximum patient comfort.',
+    iconName: 'UserCheck',
+    image: 'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=800&q=80',
+    priceEstimate: '$180 - $420',
+    durationMinutes: 45,
+    popular: false,
+    benefits: ['3D Panoramic Nerve Mapping', 'Conscious Sedation Comfort', 'Quick Recovery Protocol', 'Gentle Post-Surgical Care']
   }
 ];
 

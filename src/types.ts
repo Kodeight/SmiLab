@@ -23,7 +23,7 @@ export interface Doctor {
 export interface DentalService {
   id: string;
   title: string;
-  category: 'General' | 'Cosmetic' | 'Surgical' | 'Orthodontics' | 'Preventative';
+  category: 'General' | 'Cosmetic' | 'Surgical' | 'Orthodontics' | 'Preventative' | 'Endodontics' | 'Pediatric' | 'Emergency' | 'Periodontics';
   shortDesc: string;
   fullDesc: string;
   iconName: string;

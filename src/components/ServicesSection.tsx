@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, CheckCircle2, ShieldCheck, Sparkles, Smile, Crown, Sparkle, Clock } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, CheckCircle2, ShieldCheck, Sparkles, Smile, Crown, Sparkle, Clock, Activity, Heart, Zap, Shield, UserCheck } from 'lucide-react';
 import { DentalService } from '../types';
 
 interface ServicesSectionProps {
@@ -41,6 +41,16 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
         return Crown;
       case 'Sparkle':
         return Sparkle;
+      case 'Activity':
+        return Activity;
+      case 'Heart':
+        return Heart;
+      case 'Zap':
+        return Zap;
+      case 'Shield':
+        return Shield;
+      case 'UserCheck':
+        return UserCheck;
       default:
         return ShieldCheck;
     }

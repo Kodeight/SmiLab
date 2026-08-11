@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { WhyChooseSection } from './components/WhyChooseSection';
@@ -13,7 +14,9 @@ import { Footer } from './components/Footer';
 
 import { AppointmentModal } from './components/AppointmentModal';
 import { AiAssistantModal } from './components/AiAssistantModal';
+import { AuthModal } from './components/AuthModal';
 import { AdminDashboard } from './admin/AdminDashboard';
+import { PatientPortalPage } from './pages/PatientPortalPage';
 
 import { AboutPage } from './pages/AboutPage';
 import { ServicesPage } from './pages/ServicesPage';
@@ -21,18 +24,21 @@ import { DoctorsPage } from './pages/DoctorsPage';
 import { BlogPage } from './pages/BlogPage';
 import { ContactPage } from './pages/ContactPage';
 import { PrivacyTermsPage } from './pages/PrivacyTermsPage';
-import { MyAppointmentsPage } from './pages/MyAppointmentsPage';
 
 import { DentalService, Doctor, Testimonial, UserRole } from './types';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, Shield, Lock } from 'lucide-react';
 
-export function App() {
+function AppContent() {
+  const { user, isAuthenticated, isPatient, isAdminOrStaff } = useAuth();
+
   const [activeView, setActiveView] = useState<string>('home');
-  const [userRole, setUserRole] = useState<UserRole>('patient');
 
   // Modals state
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [isAiOpen, setIsAiOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalTab, setAuthModalTab] = useState<'login' | 'signup' | 'forgot' | 'activate'>('login');
+  const [invitationToken, setInvitationToken] = useState<string>('');
 
   const [bookingDoctorId, setBookingDoctorId] = useState<string | undefined>();
   const [bookingServiceId, setBookingServiceId] = useState<string | undefined>();
@@ -44,6 +50,15 @@ export function App() {
   const [loadingData, setLoadingData] = useState(true);
 
   useEffect(() => {
+    // Check URL parameters for activation token (e.g. ?token=inv_xxx)
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get('token');
+    if (token) {
+      setInvitationToken(token);
+      setAuthModalTab('activate');
+      setIsAuthModalOpen(true);
+    }
+
     Promise.all([
       fetch('/api/services').then(r => r.json()),
       fetch('/api/doctors').then(r => r.json()),
@@ -64,14 +79,119 @@ export function App() {
     setIsBookingOpen(true);
   };
 
-  // If activeView is 'admin', render the full Admin Workspace
+  const handleOpenAuthModal = (tab: 'login' | 'signup' | 'forgot' | 'activate' = 'login') => {
+    setAuthModalTab(tab);
+    setIsAuthModalOpen(true);
+  };
+
+  // If activeView is 'admin', render Admin Workspace with RBAC check
   if (activeView === 'admin') {
+    if (!isAuthenticated) {
+      return (
+        <div className="min-h-screen bg-slate-900 text-white flex flex-col items-center justify-center p-6 text-center">
+          <div className="w-16 h-16 rounded-3xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center mb-4">
+            <Lock className="w-8 h-8 text-blue-400" />
+          </div>
+          <h2 className="text-2xl font-black mb-2">Staff Portal Access Restricted</h2>
+          <p className="text-slate-400 max-w-md text-sm mb-6 font-medium">
+            Administrative workspace requires staff authentication. Administrative accounts are provisioned exclusively by trusted administrators via invitation.
+          </p>
+          <div className="flex gap-3">
+            <button
+              onClick={() => setActiveView('home')}
+              className="px-6 py-2.5 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs uppercase tracking-wider"
+            >
+              Back to Home
+            </button>
+            <button
+              onClick={() => handleOpenAuthModal('login')}
+              className="px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs uppercase tracking-wider"
+            >
+              Staff Log In
+            </button>
+          </div>
+          <AuthModal
+            isOpen={isAuthModalOpen}
+            onClose={() => setIsAuthModalOpen(false)}
+            initialTab={authModalTab}
+            invitationToken={invitationToken}
+          />
+        </div>
+      );
+    }
+
     return (
       <AdminDashboard
-        userRole={userRole}
-        onRoleChange={setUserRole}
+        userRole={user?.role || 'staff'}
+        onRoleChange={() => {}}
         onBackToClinic={() => setActiveView('home')}
       />
+    );
+  }
+
+  // If activeView is 'account' or 'my-appointments', render Patient Portal
+  if (activeView === 'account' || activeView === 'my-appointments') {
+    if (!isAuthenticated) {
+      return (
+        <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col items-center justify-center p-6 text-center">
+          <div className="w-16 h-16 rounded-3xl bg-blue-50 border border-blue-200 flex items-center justify-center mb-4">
+            <Shield className="w-8 h-8 text-blue-600" />
+          </div>
+          <h2 className="text-2xl font-black text-slate-900 mb-2">Patient Portal Login Required</h2>
+          <p className="text-slate-500 max-w-md text-sm mb-6 font-medium">
+            Please log in to your patient account to view your medical history, manage appointments, and access digital records.
+          </p>
+          <div className="flex gap-3">
+            <button
+              onClick={() => setActiveView('home')}
+              className="px-6 py-2.5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs uppercase tracking-wider"
+            >
+              Back to Home
+            </button>
+            <button
+              onClick={() => handleOpenAuthModal('login')}
+              className="px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider"
+            >
+              Patient Sign In
+            </button>
+          </div>
+          <AuthModal
+            isOpen={isAuthModalOpen}
+            onClose={() => setIsAuthModalOpen(false)}
+            initialTab={authModalTab}
+            invitationToken={invitationToken}
+          />
+        </div>
+      );
+    }
+
+    return (
+      <div className="min-h-screen bg-slate-50 text-slate-900 font-sans flex flex-col">
+        <Navbar
+          activeView={activeView}
+          onNavigate={setActiveView}
+          onOpenBooking={() => handleOpenBooking()}
+          onOpenAiAssistant={() => setIsAiOpen(true)}
+          onOpenAuthModal={handleOpenAuthModal}
+        />
+        <main className="flex-1 pt-12">
+          <PatientPortalPage
+            doctors={doctors}
+            services={services}
+            onOpenBooking={handleOpenBooking}
+          />
+        </main>
+        <Footer
+          onNavigate={setActiveView}
+          onOpenBooking={() => handleOpenBooking()}
+        />
+        <AuthModal
+          isOpen={isAuthModalOpen}
+          onClose={() => setIsAuthModalOpen(false)}
+          initialTab={authModalTab}
+          invitationToken={invitationToken}
+        />
+      </div>
     );
   }
 
@@ -83,8 +203,8 @@ export function App() {
         activeView={activeView}
         onNavigate={setActiveView}
         onOpenBooking={() => handleOpenBooking()}
-        userRole={userRole}
-        onRoleChange={setUserRole}
+        onOpenAiAssistant={() => setIsAiOpen(true)}
+        onOpenAuthModal={handleOpenAuthModal}
       />
 
       {/* Main Page View Router */}
@@ -158,15 +278,6 @@ export function App() {
         {/* VIEW: CONTACT PAGE */}
         {activeView === 'contact' && <ContactPage />}
 
-        {/* VIEW: MY APPOINTMENTS PAGE */}
-        {activeView === 'my-appointments' && (
-          <MyAppointmentsPage
-            doctors={doctors}
-            services={services}
-            onOpenBooking={handleOpenBooking}
-          />
-        )}
-
         {/* VIEW: PRIVACY / TERMS PAGE */}
         {activeView === 'privacy-terms' && <PrivacyTermsPage />}
 
@@ -212,7 +323,23 @@ export function App() {
         }}
       />
 
+      {/* Authentication Modal */}
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        initialTab={authModalTab}
+        invitationToken={invitationToken}
+      />
+
     </div>
+  );
+}
+
+export function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   );
 }
 
