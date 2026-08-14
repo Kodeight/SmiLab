@@ -87,7 +87,6 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
           </div>
           <div>
             <h3 className="font-extrabold text-slate-900 text-lg">{t('ai.title')}</h3>
-            <p className="text-xs text-slate-500">Powered by Gemini AI</p>
           </div>
         </div>
 
@@ -165,7 +164,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
             </button>
           </form>
         ) : (
-          <div className="space-y-5 animate-in fade-in">
+          <div className="space-y-5 animate-in fade-in max-h-[52vh] overflow-y-auto pr-1">
             
             {/* Urgency Pill */}
             <div className="flex items-center justify-between">

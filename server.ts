@@ -2,7 +2,6 @@ import 'dotenv/config';
 import express, { Request, Response } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI } from '@google/genai';
 import crypto from 'crypto';
 
@@ -170,9 +169,8 @@ const createInitialUsers = (): UserRecord[] => {
   ];
 };
 
-async function startServer() {
+async function createApp() {
   const app = express();
-  const PORT = 3000;
 
   app.disable('x-powered-by');
   app.use(express.json({ limit: '100kb' }));
@@ -1500,6 +1498,7 @@ Do not wrap in backticks or Markdown.
 
   // Serve static or Vite middleware
   if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -1507,17 +1506,36 @@ Do not wrap in backticks or Markdown.
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (req: Request, res: Response) => {
-      res.sendFile(path.join(distPath, 'index.html'));
-    });
+    const distExists = await import('fs')
+      .then(fs => fs.promises.access(distPath).then(() => true).catch(() => false))
+      .catch(() => false);
+    if (distExists) {
+      app.use(express.static(distPath));
+      app.get('*', (req: Request, res: Response) => {
+        res.sendFile(path.join(distPath, 'index.html'));
+      });
+    }
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`[SmiLab Server] Server listening on http://0.0.0.0:${PORT}`);
-  });
+  return app;
 }
 
-startServer().catch(err => {
-  console.error('Failed to start SmiLab server:', err);
-});
+// Export the app factory so it can be mounted as a Vercel serverless function
+// (see api/index.ts). The factory itself never binds a port.
+export { createApp };
+
+// Local development / production server. Skipped when running on Vercel,
+// where the exported handler above is invoked instead.
+if (!process.env.VERCEL) {
+  const PORT = 3000;
+  createApp()
+    .then(app => {
+      app.listen(PORT, '0.0.0.0', () => {
+        console.log(`[SmiLab Server] Server listening on http://0.0.0.0:${PORT}`);
+      });
+    })
+    .catch(err => {
+      console.error('Failed to start SmiLab server:', err);
+      process.exit(1);
+    });
+}
