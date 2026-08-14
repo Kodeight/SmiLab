@@ -1,104 +1,36 @@
 import React from 'react';
-import { ShieldCheck, HeartHandshake, UserCheck, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { useI18n } from '../i18n';
 
-interface WhyChooseSectionProps {
-  onLearnMoreAbout: () => void;
-}
-
-export const WhyChooseSection: React.FC<WhyChooseSectionProps> = ({ onLearnMoreAbout }) => {
-  const features = [
-    {
-      icon: ShieldCheck,
-      title: 'Advanced Technology',
-      desc: 'State-of-the-art equipment for precise diagnosis, 3D digital imaging, and gentle laser treatment.',
-    },
-    {
-      icon: HeartHandshake,
-      title: 'Gentle & Painless',
-      desc: 'Comfort-first care designed to eliminate anxiety with soothing lounge amenities and painless procedures.',
-    },
-    {
-      icon: UserCheck,
-      title: 'Personalized Care',
-      desc: 'Tailored treatment plans created meticulously for your individual health goals, schedule, and budget.',
-    },
+export const WhyChooseSection: React.FC<{ onLearnMoreAbout: () => void }> = ({ onLearnMoreAbout }) => {
+  const { t } = useI18n();
+  const rows = [
+    ['why.b1', 'why.b1c'],
+    ['why.b2', 'why.b2c'],
+    ['why.b3', 'why.b3c'],
   ];
 
   return (
-    <section id="why-choose-section" className="py-16 md:py-24 bg-slate-50/50 relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
-          
-          {/* Left Studio Editorial Image */}
-          <div className="lg:col-span-6 space-y-4">
-            <div className="relative rounded-[28px] overflow-hidden border border-slate-200/80 shadow-lg group bg-white">
-              <img
-                src="/src/assets/images/modern_dental_studio_1785945206585.jpg"
-                alt="SmiLab Dental Studio Chair"
-                className="w-full h-[400px] sm:h-[460px] object-cover group-hover:scale-105 transition-transform duration-700"
-                referrerPolicy="no-referrer"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-900/30 via-transparent to-transparent" />
-            </div>
-
-            <button
-              id="why-choose-learn-more"
-              onClick={onLearnMoreAbout}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-700 transition-colors group pt-1"
-            >
-              <span>Learn more about our practice</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </button>
-          </div>
-
-          {/* Right Text & Clean Rows */}
-          <div className="lg:col-span-6 space-y-8 relative">
-            
-            {/* Subtle Watermark Number */}
-            <span className="absolute -top-12 right-0 text-8xl sm:text-9xl font-extrabold text-slate-200/60 select-none pointer-events-none font-sans">
-              01
-            </span>
-
-            <div className="space-y-3 relative z-10">
-              <span className="text-xs font-bold uppercase tracking-widest text-blue-600 block">
-                WHY CHOOSE SMILAB
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight font-sans">
-                Care that goes beyond dentistry.
-              </h2>
-              <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-                At SmiLab, we combine advanced digital diagnostic technology with a gentle, patient-centered approach to deliver exceptional care in a soothing, comfortable environment.
-              </p>
-            </div>
-
-            {/* Simple Clean Benefit Rows */}
-            <div className="space-y-4 relative z-10">
-              {features.map((feat, idx) => {
-                const Icon = feat.icon;
-                return (
-                  <div
-                    key={idx}
-                    className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:border-blue-200 hover:shadow-sm transition-all flex items-start gap-4"
-                  >
-                    <div className="p-3 rounded-2xl bg-blue-50 text-blue-600 shrink-0">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-slate-900 text-base mb-1">{feat.title}</h3>
-                      <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">{feat.desc}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-          </div>
-
+    <section className="bg-white py-20 md:py-28">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+        <div className="relative min-h-[420px] overflow-hidden rounded-[36px]">
+          <img src="/images/modern_dental_studio_1785945206585.jpg" alt="SmiLab calm dental studio" className="absolute inset-0 h-full w-full object-cover" />
         </div>
-
+        <div className="flex flex-col justify-center">
+          <p className="text-xs font-black uppercase tracking-[.22em] text-blue-600">{t('why.eyebrow')}</p>
+          <h2 className="mt-4 whitespace-pre-line text-[clamp(2.4rem,5vw,5.5rem)] font-black leading-[.95] tracking-[-.04em] text-slate-950">{t('why.title')}</h2>
+          <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">{t('why.copy')}</p>
+          <div className="mt-8 divide-y divide-slate-200 border-y border-slate-200">
+            {rows.map(([title, copy], index) => (
+              <button key={title} onClick={onLearnMoreAbout} className="group flex w-full items-start gap-5 py-5 text-left">
+                <span className="text-sm font-black text-blue-600">0{index + 1}</span>
+                <span className="flex-1"><strong className="block text-xl font-extrabold text-slate-950">{t(title)}</strong><span className="mt-1 block text-slate-600">{t(copy)}</span></span>
+                <ArrowRight className="mt-1 h-5 w-5 text-slate-300 transition-transform group-hover:translate-x-1 group-hover:text-blue-600" />
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
 };
-

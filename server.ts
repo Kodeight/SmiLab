@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express, { Request, Response } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -82,7 +83,7 @@ const verifyPassword = (password: string, hash: string, salt: string) => {
 // Initial Seed Users
 const createInitialUsers = (): UserRecord[] => {
   const superAdminPass = hashPassword('admin123');
-  const adminPass = hashPassword('admin123');
+  const adminPass = hashPassword('smilab');
   const doctorPass = hashPassword('doctor123');
   const staffPass = hashPassword('staff123');
   const patientPass = hashPassword('patient123');
@@ -103,8 +104,8 @@ const createInitialUsers = (): UserRecord[] => {
     },
     {
       id: 'usr-admin',
-      firstName: 'Clinic',
-      lastName: 'Manager',
+      firstName: 'Admin',
+      lastName: 'Account',
       email: 'admin@smilab.com',
       phone: '(555) 000-0002',
       passwordHash: adminPass.hash,
@@ -173,7 +174,8 @@ async function startServer() {
   const app = express();
   const PORT = 3000;
 
-  app.use(express.json());
+  app.disable('x-powered-by');
+  app.use(express.json({ limit: '100kb' }));
 
   // In-memory data stores
   let usersData: UserRecord[] = createInitialUsers();
@@ -315,6 +317,221 @@ async function startServer() {
     endpointName: 'Contact Inquiry',
   });
 
+  const authRateLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    maxRequests: 10,
+    endpointName: 'Authentication',
+  });
+
+  // ----------------------------------------------------
+  // WAF (WEB APPLICATION FIREWALL) MIDDLEWARE
+  // ----------------------------------------------------
+
+  // Temporarily banned IPs with reason + expiry
+  const ipBanStore = new Map<string, { reason: string; bannedUntil: number }>();
+  const ipViolationCounts = new Map<string, { count: number; windowStart: number }>();
+
+  const getClientIp = (req: Request) =>
+    req.headers['x-forwarded-for']?.toString().split(',')[0].trim() ||
+    req.socket.remoteAddress ||
+    '127.0.0.1';
+
+  // Signature sets for common attack classes
+  const SQL_INJECTION_PATTERNS = [
+    /(\%27)|(\')\s*(or|and)\s*(\'|\%27)/i,
+    /union\s+(all\s+)?select/i,
+    /\b(or|and)\b\s+\d+\s*=\s*\d+/i,
+    /\b(select|insert|update|delete|drop|alter|create)\b.*\b(from|into|table|database|drop)\b/i,
+    /(;|--|\/\*|\*\/)\s*(drop|delete|insert|update|select|truncate)/i,
+  ];
+
+  const XSS_PATTERNS = [
+    /<script[\s>]/i,
+    /javascript\s*:/i,
+    /on(load|error|click|mouseover|mouseout|focus|blur|change|submit|keydown|keyup)\s*=/i,
+    /<img[^>]+src\s*=\s*["']?\s*(javascript|data:text\/html)/i,
+    /document\.(cookie|location|write|body|domain)/i,
+    /<iframe[\s>]/i,
+    /<svg[\s>].*onload/i,
+    /expression\s*\(\s*(document|alert|eval)/i,
+  ];
+
+  const PATH_TRAVERSAL_PATTERNS = [
+    /(\.\.\/|\.\.\\){1,}/i,
+    /(^|[\\/])etc\\?\/passwd/i,
+    /(^|[\\/])windows\\?\/system32/i,
+    /%2e%2e%2f/i,
+    /%252e%252e/i,
+    /\.\.\//i,
+  ];
+
+  const COMMAND_INJECTION_PATTERNS = [
+    /\b(eval|exec|system|passthru|shell_exec|popen|proc_open)\s*\(/i,
+    /(\||;|`)\s*(cat|ls|rm|wget|curl|nc|bash|sh|powershell|cmd)\s/i,
+    /;?\s*--?[a-z]\s*$/i,
+  ];
+
+  const SERVER_SIDE_REQUEST_FORGERY_PATTERNS = [
+    /\b(127\.0\.0\.1|localhost|0\.0\.0\.0|169\.254\.169\.254)\b/i,
+    /\b(10|172\.16|192\.168)\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/i,
+    /(file|gopher|dict|ftp):\/\//i,
+  ];
+
+  const BLOCKED_USER_AGENTS = [
+    'sqlmap',
+    'nikto',
+    'nmap',
+    'nessus',
+    'acunetix',
+    'wpscan',
+    'dirb',
+    'gobuster',
+    'burpsuite',
+    'masscan',
+    'hydra',
+    'patator',
+    'metasploit',
+    'fuzz',
+    'zgrab',
+  ];
+
+  const detectAttack = (value: string): string | null => {
+    if (!value || typeof value !== 'string') return null;
+    const checks: { patterns: RegExp[]; name: string }[] = [
+      { patterns: SQL_INJECTION_PATTERNS, name: 'SQL Injection' },
+      { patterns: XSS_PATTERNS, name: 'Cross-Site Scripting (XSS)' },
+      { patterns: PATH_TRAVERSAL_PATTERNS, name: 'Path Traversal' },
+      { patterns: COMMAND_INJECTION_PATTERNS, name: 'Command Injection' },
+      { patterns: SERVER_SIDE_REQUEST_FORGERY_PATTERNS, name: 'Server-Side Request Forgery' },
+    ];
+    for (const { patterns, name } of checks) {
+      for (const re of patterns) {
+        if (re.test(value)) return name;
+      }
+    }
+    return null;
+  };
+
+  // Deep-scan arbitrary JSON body/query/param values for attack signatures
+  const scanValue = (value: unknown): string | null => {
+    if (typeof value === 'string') {
+      let decoded = value;
+      try {
+        decoded = decodeURIComponent(value);
+      } catch {
+        decoded = value;
+      }
+      return detectAttack(decoded);
+    }
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        const hit = scanValue(item);
+        if (hit) return hit;
+      }
+    } else if (value && typeof value === 'object') {
+      for (const key of Object.keys(value)) {
+        const hit = scanValue((value as Record<string, unknown>)[key]);
+        if (hit) return hit;
+      }
+    }
+    return null;
+  };
+
+  // Record a violation and optionally ban the IP
+  const registerViolation = (req: Request, attackName: string) => {
+    const ip = getClientIp(req);
+    const now = Date.now();
+    const entry = ipViolationCounts.get(ip) || { count: 0, windowStart: now };
+    if (now - entry.windowStart > 15 * 60 * 1000) {
+      entry.count = 0;
+      entry.windowStart = now;
+    }
+    entry.count += 1;
+    ipViolationCounts.set(ip, entry);
+
+    createAuditLog('WAF', 'system', 'WAF_BLOCKED_REQUEST', `Blocked ${attackName} attempt from IP ${ip} on ${req.method} ${req.originalUrl}`, req);
+
+    // Auto-ban after repeated violations
+    if (entry.count >= 5) {
+      ipBanStore.set(ip, {
+        reason: `Repeated ${attackName} attempts`,
+        bannedUntil: now + 30 * 60 * 1000,
+      });
+      ipViolationCounts.delete(ip);
+      createAuditLog('WAF', 'system', 'WAF_IP_BANNED', `Auto-banned IP ${ip} for 30 minutes: ${attackName}`, req);
+    }
+  };
+
+  // WAF middleware: inspect every request before it reaches handlers
+  const wafMiddleware = (req: Request, res: Response, next: () => void) => {
+    // 1. IP ban check
+    const ip = getClientIp(req);
+    const ban = ipBanStore.get(ip);
+    if (ban && Date.now() < ban.bannedUntil) {
+      createAuditLog('WAF', 'system', 'WAF_REQUEST_REJECTED', `Rejected request from banned IP ${ip} (${ban.reason})`, req);
+      return res.status(403).json({ error: 'Access denied by security policy.' });
+    }
+    if (ban && Date.now() >= ban.bannedUntil) {
+      ipBanStore.delete(ip);
+    }
+
+    // 2. Blocked user agents
+    const ua = (req.headers['user-agent'] || '').toLowerCase();
+    if (BLOCKED_USER_AGENTS.some(b => ua.includes(b))) {
+      registerViolation(req, 'Malicious User-Agent');
+      return res.status(403).json({ error: 'Access denied by security policy.' });
+    }
+
+    // 3. Scan the URL path + query string (decoded to catch encoded payloads)
+    let decodedUrl: string;
+    try {
+      decodedUrl = decodeURIComponent(req.originalUrl);
+    } catch {
+      decodedUrl = req.originalUrl;
+    }
+    const urlHit = detectAttack(decodedUrl);
+    if (urlHit) {
+      registerViolation(req, urlHit);
+      return res.status(403).json({ error: 'Access denied by security policy.' });
+    }
+
+    // 4. Scan request body (deep) for POST/PUT/PATCH
+    if (req.method !== 'GET' && req.method !== 'HEAD' && req.body) {
+      const bodyHit = scanValue(req.body);
+      if (bodyHit) {
+        registerViolation(req, bodyHit);
+        return res.status(403).json({ error: 'Access denied by security policy.' });
+      }
+    }
+
+    next();
+  };
+
+  // WAF middleware runs before all routes
+  app.use(wafMiddleware);
+
+  // ----------------------------------------------------
+  // SECURITY HEADERS MIDDLEWARE
+  // ----------------------------------------------------
+  app.use((req: Request, res: Response, next: () => void) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('X-XSS-Protection', '1; mode=block');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('X-DNS-Prefetch-Control', 'off');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
+    if (process.env.NODE_ENV === 'production') {
+      res.setHeader('Strict-Transport-Security', 'max-age=15552000; includeSubDomains');
+      res.setHeader(
+        'Content-Security-Policy',
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+      );
+    }
+    next();
+  });
+
   // ----------------------------------------------------
   // SERVER-SIDE GEMINI API INTEGRATION
   // ----------------------------------------------------
@@ -343,7 +560,7 @@ async function startServer() {
   // ----------------------------------------------------
 
   // Public Signup (PATIENT ONLY)
-  app.post('/api/auth/register', (req: Request, res: Response) => {
+  app.post('/api/auth/register', authRateLimiter, (req: Request, res: Response) => {
     const { firstName, lastName, email, phone, password, confirmPassword } = req.body;
 
     if (!firstName || !lastName || !email || !password) {
@@ -428,7 +645,7 @@ async function startServer() {
   });
 
   // Login
-  app.post('/api/auth/login', (req: Request, res: Response) => {
+  app.post('/api/auth/login', authRateLimiter, (req: Request, res: Response) => {
     const { email, password } = req.body;
     if (!email || !password) {
       return res.status(400).json({ error: 'Email and password are required.' });
@@ -525,7 +742,7 @@ async function startServer() {
   });
 
   // Forgot Password
-  app.post('/api/auth/forgot-password', (req: Request, res: Response) => {
+  app.post('/api/auth/forgot-password', authRateLimiter, (req: Request, res: Response) => {
     const { email } = req.body;
     if (email) {
       const token = `rst_${crypto.randomBytes(16).toString('hex')}`;
@@ -542,7 +759,7 @@ async function startServer() {
   });
 
   // Reset Password
-  app.post('/api/auth/reset-password', (req: Request, res: Response) => {
+  app.post('/api/auth/reset-password', authRateLimiter, (req: Request, res: Response) => {
     const { token, newPassword } = req.body;
     if (!token || !newPassword) {
       return res.status(400).json({ error: 'Reset token and new password are required.' });
@@ -575,7 +792,7 @@ async function startServer() {
   });
 
   // Activate Staff Invitation
-  app.post('/api/auth/activate-invitation', (req: Request, res: Response) => {
+  app.post('/api/auth/activate-invitation', authRateLimiter, (req: Request, res: Response) => {
     const { token, password } = req.body;
     if (!token || !password) {
       return res.status(400).json({ error: 'Invitation token and password are required.' });
@@ -653,11 +870,14 @@ async function startServer() {
   // ADMIN STAFF & ACCOUNT MANAGEMENT ENDPOINTS
   // ----------------------------------------------------
 
-  // Get All Accounts (Admin / Staff)
+  // Get All Accounts (Admin / Staff Only - patients excluded)
   app.get('/api/admin/users', (req: Request, res: Response) => {
     const auth = getSessionFromReq(req);
     if (!auth) {
       return res.status(401).json({ error: 'Authentication required.' });
+    }
+    if (auth.user.role === 'patient') {
+      return res.status(403).json({ error: 'Access denied. Patient accounts cannot list system users.' });
     }
 
     const sanitized = usersData.map(u => ({
@@ -792,15 +1012,19 @@ async function startServer() {
     });
   });
 
-  // Medical Reports Endpoint
+  // Medical Reports Endpoint (RLS: role-scoped access)
   app.get('/api/reports', (req: Request, res: Response) => {
     const auth = getSessionFromReq(req);
+    if (!auth) {
+      return res.status(401).json({ error: 'Authentication required.' });
+    }
 
     const mockReports = [
       {
         id: 'rep-101',
         patientId: 'usr-patient-1',
         patientName: 'Emma Watson',
+        patientEmail: 'emma.w@example.com',
         title: 'Annual Comprehensive Dental Examination',
         type: 'Treatment Summary',
         date: '2026-07-15',
@@ -811,6 +1035,7 @@ async function startServer() {
         id: 'rep-102',
         patientId: 'usr-patient-1',
         patientName: 'Emma Watson',
+        patientEmail: 'emma.w@example.com',
         title: '3D CBCT Intraoral Scan Analysis',
         type: '3D Intraoral X-Ray',
         date: '2026-05-10',
@@ -819,8 +1044,20 @@ async function startServer() {
       },
     ];
 
-    if (auth && auth.user.role === 'patient') {
-      return res.json(mockReports.filter(r => r.patientName.toLowerCase().includes(auth.user.firstName.toLowerCase())));
+    // RLS: patients only see their own reports
+    if (auth.user.role === 'patient') {
+      return res.json(
+        mockReports.filter(
+          r => r.patientEmail.toLowerCase() === auth.user.email.toLowerCase() || r.patientId === auth.user.id
+        )
+      );
+    }
+
+    // RLS: dentists see reports only for patients they treated
+    if (auth.user.role === 'dentist') {
+      return res.json(
+        mockReports.filter(r => r.doctorName.toLowerCase().includes(auth.user.lastName.toLowerCase()))
+      );
     }
 
     return res.json(mockReports);
@@ -905,6 +1142,9 @@ Do not wrap in backticks or Markdown.
   // ----------------------------------------------------
   app.get('/api/appointments', (req: Request, res: Response) => {
     const auth = getSessionFromReq(req);
+    if (!auth) {
+      return res.status(401).json({ error: 'Authentication required to view appointments.' });
+    }
     const { doctorId, date, status, search } = req.query;
     let filtered = [...appointmentsData];
 
@@ -1011,6 +1251,10 @@ Do not wrap in backticks or Markdown.
     const { id } = req.params;
     const auth = getSessionFromReq(req);
 
+    if (!auth) {
+      return res.status(401).json({ error: 'Authentication required to modify appointments.' });
+    }
+
     const index = appointmentsData.findIndex(a => a.id === id);
     if (index === -1) {
       return res.status(404).json({ error: 'Appointment not found.' });
@@ -1018,11 +1262,22 @@ Do not wrap in backticks or Markdown.
 
     const appt = appointmentsData[index];
 
-    // Verify ownership if modifying as a patient
-    if (auth && auth.user.role === 'patient') {
+    // RLS: enforce row-level ownership for state-changing operations
+    if (auth.user.role === 'patient') {
       if (appt.patientEmail.toLowerCase() !== auth.user.email.toLowerCase()) {
         return res.status(403).json({ error: 'You are not authorized to modify another patient\'s appointment.' });
       }
+      // Patients may only cancel or reschedule their own appointments (no status escalation)
+      const { status, date, time, notes, cancellationReason } = req.body;
+      if (status && !['cancelled', 'rescheduled'].includes(status)) {
+        return res.status(403).json({ error: 'Patients cannot change appointment status.' });
+      }
+    } else if (auth.user.role === 'dentist') {
+      if (appt.doctorId !== auth.user.id && !appt.doctorName.toLowerCase().includes(auth.user.lastName.toLowerCase())) {
+        return res.status(403).json({ error: 'You are not authorized to modify appointments for another doctor.' });
+      }
+    } else if (auth.user.role === 'staff') {
+      return res.status(403).json({ error: 'Staff accounts do not have permission to modify appointments.' });
     }
 
     const { status, date, time, notes, cancellationReason } = req.body;
@@ -1032,7 +1287,7 @@ Do not wrap in backticks or Markdown.
     if (notes !== undefined) appt.notes = notes;
     if (cancellationReason) appt.cancellationReason = cancellationReason;
 
-    createAuditLog(auth ? `${auth.user.firstName} ${auth.user.lastName}` : 'Patient', auth ? auth.user.role : 'patient', 'APPOINTMENT_UPDATED', `Updated appointment ${id} status to ${appt.status}`, req);
+    createAuditLog(auth.user.firstName + ' ' + auth.user.lastName, auth.user.role, 'APPOINTMENT_UPDATED', `Updated appointment ${id} status to ${appt.status}`, req);
 
     res.json({ message: 'Appointment updated successfully', appointment: appt });
   });
@@ -1049,13 +1304,17 @@ Do not wrap in backticks or Markdown.
     res.json({ message: 'Appointment deleted successfully' });
   });
 
-  // Seed Database
+  // Seed Database (Admin Only - destructive operation)
   const handleSeedDatabase = (req: Request, res: Response) => {
+    const auth = getSessionFromReq(req);
+    if (!auth || (auth.user.role !== 'admin' && auth.user.role !== 'super_admin')) {
+      return res.status(403).json({ error: 'Access denied. Only administrators can seed the database.' });
+    }
     appointmentsData = [...initialAppointments];
     doctorsData = [...initialDoctors];
     servicesData = [...initialServices];
     patientsData = [...initialPatients];
-    createAuditLog('System Admin', 'admin', 'DATABASE_SEEDED', `Seeded database with ${appointmentsData.length} demo appointments.`, req);
+    createAuditLog(`${auth.user.firstName} ${auth.user.lastName}`, auth.user.role, 'DATABASE_SEEDED', `Seeded database with ${appointmentsData.length} demo appointments.`, req);
     res.json({
       message: 'Database successfully seeded with demo appointments, doctors, and services!',
       count: appointmentsData.length,
@@ -1100,15 +1359,30 @@ Do not wrap in backticks or Markdown.
     res.json(servicesData);
   });
 
-  // Patients Management
+  // Patients Management (RLS: role-scoped access)
   app.get('/api/patients', (req: Request, res: Response) => {
     const auth = getSessionFromReq(req);
-    if (!auth || auth.user.role === 'patient') {
-      return res.status(403).json({ error: 'Access denied.' });
+    if (!auth) {
+      return res.status(401).json({ error: 'Authentication required.' });
+    }
+    if (auth.user.role === 'patient') {
+      // Patients may only view their own demographic record
+      return res.json(patientsData.filter(p => p.email.toLowerCase() === auth.user.email.toLowerCase()));
     }
 
     const { search } = req.query;
     let filtered = [...patientsData];
+
+    // RLS: dentists see only patients they have appointments with
+    if (auth.user.role === 'dentist') {
+      const myPatients = new Set(
+        appointmentsData
+          .filter(a => a.doctorId === auth.user.id || a.doctorName.toLowerCase().includes(auth.user.lastName.toLowerCase()))
+          .map(a => a.patientEmail.toLowerCase())
+      );
+      filtered = filtered.filter(p => myPatients.has(p.email.toLowerCase()));
+    }
+
     if (search) {
       const q = (search as string).toLowerCase();
       filtered = filtered.filter(
@@ -1121,6 +1395,61 @@ Do not wrap in backticks or Markdown.
   // Blog API
   app.get('/api/blogs', (req: Request, res: Response) => {
     res.json(blogsData);
+  });
+
+  app.post('/api/blogs', (req: Request, res: Response) => {
+    const auth = getSessionFromReq(req);
+    if (!auth || (auth.user.role !== 'admin' && auth.user.role !== 'super_admin')) {
+      return res.status(403).json({ error: 'Access denied.' });
+    }
+    const { title, excerpt, content, category, isPublished, author, authorRole, tags, image } = req.body;
+    if (!title || !excerpt || !content) {
+      return res.status(400).json({ error: 'Title, excerpt, and content are required.' });
+    }
+    const newPost: BlogPost = {
+      id: `blog-${Date.now()}`,
+      slug: title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
+      title,
+      excerpt,
+      content,
+      author: author || 'SmiLab Editorial Team',
+      authorRole: authorRole || 'Editor',
+      authorAvatar: '',
+      category: category || 'General',
+      publishedAt: new Date().toISOString().slice(0, 10),
+      readingTime: `${Math.max(1, Math.round(content.split(' ').length / 200))} min read`,
+      image: image || '',
+      tags: Array.isArray(tags) ? tags : [],
+      isPublished: !!isPublished,
+      views: 0,
+    };
+    blogsData = [newPost, ...blogsData];
+    createAuditLog(`${auth.user.firstName} ${auth.user.lastName}`, auth.user.role, 'BLOG_CREATED', `Created blog post "${title}"`, req);
+    res.json(newPost);
+  });
+
+  app.put('/api/blogs/:id', (req: Request, res: Response) => {
+    const auth = getSessionFromReq(req);
+    if (!auth || (auth.user.role !== 'admin' && auth.user.role !== 'super_admin')) {
+      return res.status(403).json({ error: 'Access denied.' });
+    }
+    const idx = blogsData.findIndex(b => b.id === req.params.id);
+    if (idx === -1) return res.status(404).json({ error: 'Blog post not found.' });
+    blogsData[idx] = { ...blogsData[idx], ...req.body };
+    createAuditLog(`${auth.user.firstName} ${auth.user.lastName}`, auth.user.role, 'BLOG_UPDATED', `Updated blog post "${blogsData[idx].title}"`, req);
+    res.json(blogsData[idx]);
+  });
+
+  app.delete('/api/blogs/:id', (req: Request, res: Response) => {
+    const auth = getSessionFromReq(req);
+    if (!auth || (auth.user.role !== 'admin' && auth.user.role !== 'super_admin')) {
+      return res.status(403).json({ error: 'Access denied.' });
+    }
+    const idx = blogsData.findIndex(b => b.id === req.params.id);
+    if (idx === -1) return res.status(404).json({ error: 'Blog post not found.' });
+    const [removed] = blogsData.splice(idx, 1);
+    createAuditLog(`${auth.user.firstName} ${auth.user.lastName}`, auth.user.role, 'BLOG_DELETED', `Deleted blog post "${removed.title}"`, req);
+    res.json({ success: true });
   });
 
   // Testimonials API

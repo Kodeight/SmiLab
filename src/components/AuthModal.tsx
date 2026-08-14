@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Lock, Mail, User as UserIcon, Phone, Shield, ArrowRight, CheckCircle2, AlertCircle, KeyRound, Sparkles } from 'lucide-react';
+import { X, Lock, Mail, User as UserIcon, Phone, ArrowRight, CheckCircle2, AlertCircle, KeyRound, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import motionPresets from '../config/motionPresets';
+import { useI18n } from '../i18n';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -18,6 +19,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onLoginSuccess,
 }) => {
   const { login, register, forgotPassword, activateInvitation } = useAuth();
+  const { t } = useI18n();
 
   const [tab, setTab] = useState<'login' | 'signup' | 'forgot' | 'activate'>(initialTab);
 
@@ -157,10 +159,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-lg">
       <motion.div
         {...motionPresets.materialize}
-        className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 border border-slate-200 shadow-2xl relative space-y-5"
+        className="apple-material-3 rounded-[28px] max-w-md w-full p-6 sm:p-8 relative space-y-5"
       >
         {/* Close Button */}
         <button
@@ -172,14 +174,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         {/* Modal Header */}
         <div className="text-center space-y-1.5">
-          <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-2 border border-blue-100">
-            <Shield className="w-6 h-6" />
-          </div>
+          <img src="/smilab.png" alt="SmiLab" className="h-12 w-auto object-contain mx-auto mb-2" />
           <h3 className="text-xl font-black text-slate-900 tracking-tight">
-            {tab === 'login' && 'Sign In to SmiLab'}
-            {tab === 'signup' && 'Patient Registration'}
-            {tab === 'forgot' && 'Reset Password'}
-            {tab === 'activate' && 'Staff Account Activation'}
+            {tab === 'login' && t('auth.login')}
+            {tab === 'signup' && t('auth.signup')}
+            {tab === 'forgot' && t('auth.resetPassword')}
+            {tab === 'activate' && t('auth.activateTitle')}
           </h3>
           <p className="text-xs text-slate-500 font-medium">
             {tab === 'login' && 'Access your patient portal, appointments, and care history.'}
@@ -199,7 +199,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Log In
+            {t('auth.loginButton')}
           </button>
           <button
             onClick={() => { setTab('signup'); resetMessages(); }}
@@ -209,7 +209,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Create Account
+            {t('auth.signupButton')}
           </button>
         </div>
 
@@ -233,7 +233,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <form onSubmit={handleLoginSubmit} className="space-y-4">
             <div className="space-y-1">
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                Email Address
+                {t('auth.email')}
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" />
@@ -252,14 +252,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className="space-y-1">
               <div className="flex items-center justify-between">
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  Password
+                  {t('auth.password')}
                 </label>
                 <button
                   type="button"
                   onClick={() => { setTab('forgot'); resetMessages(); }}
                   className="text-xs font-bold text-blue-600 hover:underline"
                 >
-                  Forgot password?
+                  {t('auth.forgot')}
                 </button>
               </div>
               <div className="relative">
@@ -279,9 +279,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              className="apple-btn-primary min-h-12 w-full text-xs inline-flex items-center justify-center gap-2 disabled:opacity-50"
             >
-              {submitting ? 'Signing In...' : 'Sign In'}
+              {submitting ? 'Signing In...' : t('auth.loginButton')}
               <ArrowRight className="w-4 h-4" />
             </button>
 
@@ -291,7 +291,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 onClick={() => { setTab('activate'); resetMessages(); }}
                 className="text-xs text-slate-500 hover:text-blue-600 font-semibold"
               >
-                Staff or Doctor? Activate Staff Invitation →
+                Staff or Doctor? {t('auth.activateTitle')} →
               </button>
             </div>
           </form>
@@ -303,7 +303,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className="grid grid-cols-2 gap-2.5">
               <div className="space-y-1">
                 <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                  First Name *
+                  {t('auth.firstName')} *
                 </label>
                 <input
                   type="text"
@@ -317,7 +317,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
               <div className="space-y-1">
                 <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                  Last Name *
+                  {t('auth.lastName')} *
                 </label>
                 <input
                   type="text"
@@ -332,7 +332,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             <div className="space-y-1">
               <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                Email Address *
+                {t('auth.email')} *
               </label>
               <input
                 type="email"
@@ -346,7 +346,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             <div className="space-y-1">
               <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                Phone Number *
+                {t('auth.phone')} *
               </label>
               <input
                 type="tel"
@@ -361,7 +361,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className="grid grid-cols-2 gap-2.5">
               <div className="space-y-1">
                 <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                  Password *
+                  {t('auth.password')} *
                 </label>
                 <input
                   type="password"
@@ -375,7 +375,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
               <div className="space-y-1">
                 <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                  Confirm Password *
+                  {t('auth.confirmPassword')} *
                 </label>
                 <input
                   type="password"
@@ -403,9 +403,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              className="apple-btn-primary min-h-12 w-full text-xs inline-flex items-center justify-center gap-2 disabled:opacity-50"
             >
-              {submitting ? 'Creating Patient Account...' : 'Complete Registration'}
+              {submitting ? 'Creating...' : t('auth.signupButton')}
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
@@ -421,16 +421,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <button
                   type="button"
                   onClick={() => { setTab('login'); resetMessages(); setForgotSubmitted(false); }}
-                  className="px-5 py-2 rounded-full bg-blue-600 text-white text-xs font-bold"
+                  className="apple-btn-primary min-h-10 px-5 text-xs"
                 >
-                  Return to Sign In
+                  {t('auth.loginButton')}
                 </button>
               </div>
             ) : (
               <>
                 <div className="space-y-1">
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                    Your Registered Email
+                    {t('auth.email')}
                   </label>
                   <div className="relative">
                     <Mail className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" />
@@ -448,9 +448,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="apple-btn-primary min-h-12 w-full text-xs inline-flex items-center justify-center gap-2 disabled:opacity-50"
                 >
-                  {submitting ? 'Sending Request...' : 'Send Password Reset Email'}
+                  {submitting ? 'Sending...' : t('auth.resetButton')}
                 </button>
 
                 <div className="text-center pt-1">
@@ -459,7 +459,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     onClick={() => { setTab('login'); resetMessages(); }}
                     className="text-xs text-slate-500 hover:text-slate-800 font-semibold"
                   >
-                    ← Back to Login
+                    ← {t('auth.loginButton')}
                   </button>
                 </div>
               </>
@@ -489,7 +489,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             <div className="space-y-1">
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                Create Your Password
+                {t('auth.password')}
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" />
@@ -507,9 +507,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              className="apple-btn-primary min-h-12 w-full text-xs inline-flex items-center justify-center gap-2 disabled:opacity-50"
             >
-              {submitting ? 'Activating Account...' : 'Activate Staff Account'}
+              {submitting ? 'Activating...' : t('auth.activateButton')}
             </button>
 
             <div className="text-center pt-1">
@@ -518,7 +518,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 onClick={() => { setTab('login'); resetMessages(); }}
                 className="text-xs text-slate-500 hover:text-slate-800 font-semibold"
               >
-                ← Back to Login
+                ← {t('auth.loginButton')}
               </button>
             </div>
           </form>

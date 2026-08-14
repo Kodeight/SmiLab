@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { BlogPost } from '../types';
+import { useI18n } from '../i18n';
 import { Calendar, User, ArrowRight, Clock } from 'lucide-react';
 
 export const BlogPage: React.FC = () => {
+  const { t } = useI18n();
   const [blogs, setBlogs] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -19,19 +21,19 @@ export const BlogPage: React.FC = () => {
       
       <div className="text-center max-w-2xl mx-auto space-y-3">
         <span className="text-xs font-bold uppercase tracking-widest text-blue-600 block">
-          SMILAB JOURNAL
+          {t('blog.eyebrow')}
         </span>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight font-sans">
-          Dental Insights & Oral Health Guides
+          {t('blog.heading')}
         </h1>
         <p className="text-slate-600 text-sm sm:text-base">
-          Articles written by our board-certified dentists on oral hygiene, cosmetic trends, and preventative care.
+          {t('blog.copy')}
         </p>
       </div>
 
       {loading ? (
         <div className="p-12 text-center text-xs text-slate-500 font-medium">
-          Loading clinical articles...
+          {t('blog.loading')}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -55,7 +57,7 @@ export const BlogPage: React.FC = () => {
                     {post.category}
                   </span>
                   <span>•</span>
-                  <span>{post.readTimeMinutes} min read</span>
+                  <span>{post.readTimeMinutes} {t('blog.minRead')}</span>
                 </div>
 
                 <h3 className="font-extrabold text-slate-900 text-lg hover:text-blue-600 transition-colors cursor-pointer">

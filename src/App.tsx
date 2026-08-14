@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { LocaleProvider, useI18n } from './i18n';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { WhyChooseSection } from './components/WhyChooseSection';
@@ -30,6 +31,7 @@ import { Sparkles, Shield, Lock } from 'lucide-react';
 
 function AppContent() {
   const { user, isAuthenticated, isPatient, isAdminOrStaff } = useAuth();
+  const { t } = useI18n();
 
   const [activeView, setActiveView] = useState<string>('home');
 
@@ -84,6 +86,11 @@ function AppContent() {
     setIsAuthModalOpen(true);
   };
 
+  const navigateTo = (view: string) => {
+    setActiveView(view);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   // If activeView is 'admin', render Admin Workspace with RBAC check
   if (activeView === 'admin') {
     if (!isAuthenticated) {
@@ -92,7 +99,7 @@ function AppContent() {
           <div className="w-16 h-16 rounded-3xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center mb-4">
             <Lock className="w-8 h-8 text-blue-400" />
           </div>
-          <h2 className="text-2xl font-black mb-2">Staff Portal Access Restricted</h2>
+          <h2 className="text-2xl font-black mb-2">{t('auth.staffRequired')}</h2>
           <p className="text-slate-400 max-w-md text-sm mb-6 font-medium">
             Administrative workspace requires staff authentication. Administrative accounts are provisioned exclusively by trusted administrators via invitation.
           </p>
@@ -101,13 +108,13 @@ function AppContent() {
               onClick={() => setActiveView('home')}
               className="px-6 py-2.5 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs uppercase tracking-wider"
             >
-              Back to Home
+              {t('auth.backHome')}
             </button>
             <button
               onClick={() => handleOpenAuthModal('login')}
               className="px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs uppercase tracking-wider"
             >
-              Staff Log In
+              {t('auth.staffSignIn')}
             </button>
           </div>
           <AuthModal
@@ -137,7 +144,7 @@ function AppContent() {
           <div className="w-16 h-16 rounded-3xl bg-blue-50 border border-blue-200 flex items-center justify-center mb-4">
             <Shield className="w-8 h-8 text-blue-600" />
           </div>
-          <h2 className="text-2xl font-black text-slate-900 mb-2">Patient Portal Login Required</h2>
+          <h2 className="text-2xl font-black text-slate-900 mb-2">{t('auth.portalRequired')}</h2>
           <p className="text-slate-500 max-w-md text-sm mb-6 font-medium">
             Please log in to your patient account to view your medical history, manage appointments, and access digital records.
           </p>
@@ -146,13 +153,13 @@ function AppContent() {
               onClick={() => setActiveView('home')}
               className="px-6 py-2.5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs uppercase tracking-wider"
             >
-              Back to Home
+              {t('auth.backHome')}
             </button>
             <button
               onClick={() => handleOpenAuthModal('login')}
               className="px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider"
             >
-              Patient Sign In
+              {t('auth.patientSignIn')}
             </button>
           </div>
           <AuthModal
@@ -169,7 +176,7 @@ function AppContent() {
       <div className="min-h-screen bg-slate-50 text-slate-900 font-sans flex flex-col">
         <Navbar
           activeView={activeView}
-          onNavigate={setActiveView}
+          onNavigate={navigateTo}
           onOpenBooking={() => handleOpenBooking()}
           onOpenAiAssistant={() => setIsAiOpen(true)}
           onOpenAuthModal={handleOpenAuthModal}
@@ -182,7 +189,7 @@ function AppContent() {
           />
         </main>
         <Footer
-          onNavigate={setActiveView}
+          onNavigate={navigateTo}
           onOpenBooking={() => handleOpenBooking()}
         />
         <AuthModal
@@ -201,7 +208,7 @@ function AppContent() {
       {/* Floating Navigation Bar */}
       <Navbar
         activeView={activeView}
-        onNavigate={setActiveView}
+        onNavigate={navigateTo}
         onOpenBooking={() => handleOpenBooking()}
         onOpenAiAssistant={() => setIsAiOpen(true)}
         onOpenAuthModal={handleOpenAuthModal}
@@ -227,14 +234,14 @@ function AppContent() {
             <ServicesSection
               services={services}
               onSelectService={srv => handleOpenBooking(undefined, srv.id)}
-              onViewAllServices={() => setActiveView('services')}
+              onViewAllServices={() => navigateTo('services')}
               onBookService={srvId => handleOpenBooking(undefined, srvId)}
             />
 
             <DoctorsSection
               doctors={doctors}
               onBookDoctor={docId => handleOpenBooking(docId, undefined)}
-              onViewAllDoctors={() => setActiveView('doctors')}
+              onViewAllDoctors={() => navigateTo('doctors')}
             />
 
             <ExperienceSection />
@@ -285,7 +292,7 @@ function AppContent() {
 
       {/* Footer */}
       <Footer
-        onNavigate={setActiveView}
+        onNavigate={navigateTo}
         onOpenBooking={() => handleOpenBooking()}
       />
 
@@ -298,7 +305,7 @@ function AppContent() {
         <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
           <Sparkles className="w-3.5 h-3.5 text-white" />
         </div>
-        <span>AI Symptom Triage</span>
+        <span>{t('ai.floating')}</span>
       </button>
 
       {/* Online Booking Modal */}
@@ -337,10 +344,13 @@ function AppContent() {
 
 export function App() {
   return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
+    <LocaleProvider>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
+    </LocaleProvider>
   );
 }
 
 export default App;
+

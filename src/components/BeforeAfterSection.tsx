@@ -6,8 +6,8 @@ export const BeforeAfterSection: React.FC = () => {
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const beforeImage = '/src/assets/images/dental_before_smile_1786464368134.jpg';
-  const afterImage = '/src/assets/images/dental_after_smile_1786464389897.jpg';
+  const beforeImage = '/images/dental_before_smile_1786464368134.jpg';
+  const afterImage = '/images/dental_after_smile_1786464389897.jpg';
 
   const updatePositionFromEvent = (clientX: number) => {
     if (!containerRef.current) return;

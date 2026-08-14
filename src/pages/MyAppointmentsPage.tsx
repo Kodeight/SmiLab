@@ -25,6 +25,7 @@ import {
   Check
 } from 'lucide-react';
 import { Appointment, Doctor, DentalService, AppointmentStatus } from '../types';
+import { useI18n } from '../i18n';
 
 interface MyAppointmentsPageProps {
   doctors: Doctor[];
@@ -46,6 +47,7 @@ export const MyAppointmentsPage: React.FC<MyAppointmentsPageProps> = ({
   services,
   onOpenBooking,
 }) => {
+  const { t, locale, formatDate } = useI18n();
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedPatientEmail, setSelectedPatientEmail] = useState<string>('emma.w@example.com');
@@ -115,10 +117,14 @@ export const MyAppointmentsPage: React.FC<MyAppointmentsPageProps> = ({
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const firstDayOfWeek = new Date(year, month, 1).getDay(); // 0 = Sun
 
-  const monthNames = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-  ];
+  const monthNames = Array.from({ length: 12 }, (_, i) =>
+    new Intl.DateTimeFormat(locale === 'fr' ? 'fr-FR' : 'en-US', { month: 'long' }).format(new Date(2026, i, 1))
+  );
+
+  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((_, i) =>
+    new Intl.DateTimeFormat(locale === 'fr' ? 'fr-FR' : 'en-US', { weekday: 'short' })
+      .format(new Date(2026, 0, 4 + i))
+  );
 
   const handlePrevMonth = () => {
     setCurrentDate(new Date(year, month - 1, 1));
@@ -157,35 +163,35 @@ export const MyAppointmentsPage: React.FC<MyAppointmentsPageProps> = ({
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-2xs">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Confirmed</span>
+            <span>{t('appt.confirmed')}</span>
           </span>
         );
       case 'pending':
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/80 shadow-2xs">
             <Clock className="w-3.5 h-3.5 text-amber-600 animate-pulse" />
-            <span>Pending Review</span>
+            <span>{t('appt.pendingReview')}</span>
           </span>
         );
       case 'completed':
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/80 shadow-2xs">
             <CalendarCheck className="w-3.5 h-3.5 text-blue-600" />
-            <span>Completed</span>
+            <span>{t('appt.completed')}</span>
           </span>
         );
       case 'cancelled':
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/80 shadow-2xs">
             <XCircle className="w-3.5 h-3.5 text-rose-600" />
-            <span>Cancelled</span>
+            <span>{t('appt.cancelled')}</span>
           </span>
         );
       case 'rescheduled':
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200/80 shadow-2xs">
             <RefreshCw className="w-3.5 h-3.5 text-purple-600" />
-            <span>Rescheduled</span>
+            <span>{t('appt.rescheduled')}</span>
           </span>
         );
       default:
@@ -310,16 +316,20 @@ END:VCALENDAR`;
   // Seed DB with demo appointments handler
   const handleSeedData = async () => {
     setLoading(true);
+    setActionErrorMsg(null);
     try {
       const res = await fetch('/api/seed', { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        const data = await res.json();
         setAppointments(data.appointments || []);
         setActionSuccessMsg(`Database seeded with ${data.count || 12} demo appointments!`);
         setTimeout(() => setActionSuccessMsg(null), 5000);
+      } else {
+        setActionErrorMsg(data.error || 'Failed to seed database.');
       }
     } catch (err) {
       console.error('Error seeding data:', err);
+      setActionErrorMsg('Network error while seeding data.');
     } finally {
       setLoading(false);
     }
@@ -336,13 +346,13 @@ END:VCALENDAR`;
           <div className="relative z-10 space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/60 text-blue-700 text-xs font-bold uppercase tracking-wider">
               <CalendarCheck className="w-3.5 h-3.5 text-blue-600" />
-              <span>Patient Portal Schedule</span>
+              <span>{t('appt.eyebrow')}</span>
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-              My Appointments & Calendar
+              {t('appt.title')}
             </h1>
             <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-              Track upcoming visits, manage appointment schedules, check preparation details, and view your complete dental care history.
+              {t('appt.copy')}
             </p>
           </div>
 
@@ -353,22 +363,22 @@ END:VCALENDAR`;
               className="px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 transition-all hover:scale-[1.02]"
             >
               <Plus className="w-4 h-4" />
-              <span>Book New Visit</span>
+              <span>{t('appt.bookNew')}</span>
             </button>
 
             <button
               onClick={handleSeedData}
               className="px-4 py-3 rounded-2xl bg-purple-50 hover:bg-purple-100 text-purple-700 font-semibold text-xs border border-purple-200/80 flex items-center justify-center gap-1.5 transition-colors"
-              title="Reset and Seed Demo Appointments"
+              title={t('appt.seedTitle')}
             >
               <Sparkles className="w-4 h-4 text-purple-600" />
-              <span className="hidden sm:inline">Seed Demo Data</span>
+              <span className="hidden sm:inline">{t('appt.seed')}</span>
             </button>
 
             <button
               onClick={fetchAppointments}
               className="p-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-200/60 flex items-center justify-center gap-1.5 transition-colors"
-              title="Refresh Appointments Data"
+              title={t('appt.refresh')}
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-blue-600' : ''}`} />
             </button>
@@ -391,6 +401,21 @@ END:VCALENDAR`;
           </div>
         )}
 
+        {actionErrorMsg && (
+          <div className="bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 flex items-center justify-between shadow-sm animate-in fade-in slide-in-from-top-2">
+            <div className="flex items-center gap-3">
+              <AlertCircle className="w-5 h-5 text-rose-600 flex-shrink-0" />
+              <p className="text-sm font-semibold">{actionErrorMsg}</p>
+            </div>
+            <button
+              onClick={() => setActionErrorMsg(null)}
+              className="p-1 hover:bg-rose-100 rounded-lg text-rose-700"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
         {/* User Identity / Patient Switcher Bar */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -398,7 +423,7 @@ END:VCALENDAR`;
               <User className="w-5 h-5 text-blue-600" />
             </div>
             <div>
-              <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Active Patient View</p>
+              <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">{t('appt.activePatient')}</p>
               <div className="relative inline-block mt-0.5">
                 <select
                   id="patient-email-selector"
@@ -421,17 +446,17 @@ END:VCALENDAR`;
           {/* Quick Stats Summary */}
           <div className="flex items-center gap-3 border-t sm:border-t-0 border-slate-100 pt-3 sm:pt-0">
             <div className="px-3.5 py-1.5 rounded-xl bg-slate-100/80 text-center">
-              <span className="block text-[10px] font-semibold uppercase text-slate-500">Total Visits</span>
+              <span className="block text-[10px] font-semibold uppercase text-slate-500">{t('appt.totalVisits')}</span>
               <span className="text-sm font-extrabold text-slate-900">{patientAppointments.length}</span>
             </div>
             <div className="px-3.5 py-1.5 rounded-xl bg-emerald-50 text-center border border-emerald-100">
-              <span className="block text-[10px] font-semibold uppercase text-emerald-600">Confirmed</span>
+              <span className="block text-[10px] font-semibold uppercase text-emerald-600">{t('appt.confirmed')}</span>
               <span className="text-sm font-extrabold text-emerald-700">
                 {patientAppointments.filter(a => a.status === 'confirmed').length}
               </span>
             </div>
             <div className="px-3.5 py-1.5 rounded-xl bg-amber-50 text-center border border-amber-100">
-              <span className="block text-[10px] font-semibold uppercase text-amber-600">Pending</span>
+              <span className="block text-[10px] font-semibold uppercase text-amber-600">{t('appt.pending')}</span>
               <span className="text-sm font-extrabold text-amber-700">
                 {patientAppointments.filter(a => a.status === 'pending').length}
               </span>
@@ -451,7 +476,7 @@ END:VCALENDAR`;
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Upcoming Visits ({patientAppointments.filter(a => a.date >= todayStr && a.status !== 'cancelled' && a.status !== 'completed').length})
+              {t('appt.upcoming')} ({patientAppointments.filter(a => a.date >= todayStr && a.status !== 'cancelled' && a.status !== 'completed').length})
             </button>
             <button
               onClick={() => setActiveTab('past')}
@@ -461,7 +486,7 @@ END:VCALENDAR`;
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Past & Cancelled ({patientAppointments.filter(a => a.date < todayStr || a.status === 'completed' || a.status === 'cancelled').length})
+              {t('appt.past')} ({patientAppointments.filter(a => a.date < todayStr || a.status === 'completed' || a.status === 'cancelled').length})
             </button>
             <button
               onClick={() => setActiveTab('all')}
@@ -471,7 +496,7 @@ END:VCALENDAR`;
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              All Records ({patientAppointments.length})
+              {t('appt.all')} ({patientAppointments.length})
             </button>
           </div>
 
@@ -486,7 +511,7 @@ END:VCALENDAR`;
               }`}
             >
               <CalendarIcon className="w-3.5 h-3.5" />
-              <span>Calendar Layout</span>
+              <span>{t('appt.calendarLayout')}</span>
             </button>
             <button
               onClick={() => setViewMode('list')}
@@ -497,7 +522,7 @@ END:VCALENDAR`;
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>List View</span>
+              <span>{t('appt.listView')}</span>
             </button>
           </div>
         </div>
@@ -518,7 +543,7 @@ END:VCALENDAR`;
                     {monthNames[month]} {year}
                   </h2>
                   <p className="text-xs text-slate-500">
-                    Click any day cell to highlight scheduled appointments
+                    {t('appt.clickDay')}
                   </p>
                 </div>
 
@@ -527,20 +552,20 @@ END:VCALENDAR`;
                     onClick={handleToday}
                     className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors"
                   >
-                    Today
+                    {t('appt.today')}
                   </button>
                   <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
                     <button
                       onClick={handlePrevMonth}
                       className="p-1.5 hover:bg-white rounded-lg text-slate-700 transition-colors"
-                      title="Previous Month"
+                      title={t('appt.prevMonth')}
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
                     <button
                       onClick={handleNextMonth}
                       className="p-1.5 hover:bg-white rounded-lg text-slate-700 transition-colors"
-                      title="Next Month"
+                      title={t('appt.nextMonth')}
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>
@@ -550,7 +575,7 @@ END:VCALENDAR`;
 
               {/* Calendar Days Header */}
               <div className="grid grid-cols-7 text-center border-b border-slate-100 pb-2">
-                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
+                {dayNames.map(day => (
                   <span key={day} className="text-xs font-bold text-slate-400 uppercase tracking-wider">
                     {day}
                   </span>
@@ -600,7 +625,7 @@ END:VCALENDAR`;
                         </span>
                         {dayAppts.length > 0 && (
                           <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700">
-                            {dayAppts.length} {dayAppts.length === 1 ? 'visit' : 'visits'}
+                            {dayAppts.length} {dayAppts.length === 1 ? t('appt.visit') : t('appt.visits')}
                           </span>
                         )}
                       </div>
@@ -618,7 +643,7 @@ END:VCALENDAR`;
                         ))}
                         {dayAppts.length > 2 && (
                           <p className="text-[9px] font-bold text-blue-600 px-1">
-                            +{dayAppts.length - 2} more
+                            +{dayAppts.length - 2} {t('appt.more')}
                           </p>
                         )}
                       </div>
@@ -629,26 +654,26 @@ END:VCALENDAR`;
 
               {/* Status Color Legend */}
               <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center gap-4 text-xs">
-                <span className="font-semibold text-slate-500">Status Indicators:</span>
+                <span className="font-semibold text-slate-500">{t('appt.statusIndicators')}</span>
                 <div className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                  <span className="text-slate-700 font-medium">Confirmed</span>
+                  <span className="text-slate-700 font-medium">{t('appt.confirmed')}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-                  <span className="text-slate-700 font-medium">Pending Review</span>
+                  <span className="text-slate-700 font-medium">{t('appt.pendingReview')}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
-                  <span className="text-slate-700 font-medium">Completed</span>
+                  <span className="text-slate-700 font-medium">{t('appt.completed')}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-purple-500" />
-                  <span className="text-slate-700 font-medium">Rescheduled</span>
+                  <span className="text-slate-700 font-medium">{t('appt.rescheduled')}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-                  <span className="text-slate-700 font-medium">Cancelled</span>
+                  <span className="text-slate-700 font-medium">{t('appt.cancelled')}</span>
                 </div>
               </div>
 
@@ -662,10 +687,10 @@ END:VCALENDAR`;
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <div>
                     <h3 className="font-bold text-base text-slate-900">
-                      Agenda for {selectedDateStr}
+                      {t('appt.agenda')} {selectedDateStr}
                     </h3>
                     <p className="text-xs text-slate-500">
-                      {selectedDayAppointments.length} appointment(s) scheduled
+                      {t('appt.apptsScheduled').replace('{count}', String(selectedDayAppointments.length))}
                     </p>
                   </div>
                   <CalendarIcon className="w-5 h-5 text-blue-600" />
@@ -677,15 +702,15 @@ END:VCALENDAR`;
                       <CalendarIcon className="w-6 h-6" />
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-slate-800">No Visits Scheduled</p>
-                      <p className="text-xs text-slate-500">There are no appointments on this selected date.</p>
+                      <p className="text-sm font-semibold text-slate-800">{t('appt.noVisits')}</p>
+                      <p className="text-xs text-slate-500">{t('appt.noVisitsDesc')}</p>
                     </div>
                     <button
                       onClick={() => onOpenBooking()}
                       className="px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      <span>Book on {selectedDateStr}</span>
+                      <span>{t('appt.bookOn')} {selectedDateStr}</span>
                     </button>
                   </div>
                 ) : (
@@ -739,19 +764,19 @@ END:VCALENDAR`;
                               className="flex-1 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 transition-colors flex items-center justify-center gap-1"
                             >
                               <RefreshCw className="w-3 h-3 text-purple-600" />
-                              <span>Reschedule</span>
+                              <span>{t('appt.reschedule')}</span>
                             </button>
                             <button
                               onClick={() => handleDownloadIcal(appt)}
                               className="p-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 transition-colors"
-                              title="Add to iCal / Calendar"
+                              title={t('appt.addToIcal')}
                             >
                               <Download className="w-3.5 h-3.5 text-blue-600" />
                             </button>
                             <button
                               onClick={() => setCancelModalAppt(appt)}
                               className="p-1.5 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-200 text-rose-600 transition-colors"
-                              title="Cancel Appointment"
+                              title={t('appt.cancelTitle')}
                             >
                               <XCircle className="w-3.5 h-3.5" />
                             </button>
@@ -767,23 +792,23 @@ END:VCALENDAR`;
               <div className="bg-gradient-to-br from-blue-600 to-blue-700 rounded-3xl p-6 text-white space-y-4 shadow-md">
                 <div className="flex items-center gap-2 text-blue-100 text-xs font-bold uppercase tracking-wider">
                   <Sparkles className="w-4 h-4 text-blue-200" />
-                  <span>Pre-Visit Preparation Guide</span>
+                  <span>{t('appt.preVisit')}</span>
                 </div>
                 <h3 className="text-lg font-bold leading-tight">
-                  Preparing for your dental appointment
+                  {t('appt.preparing')}
                 </h3>
                 <ul className="space-y-2.5 text-xs text-blue-50">
                   <li className="flex items-start gap-2">
                     <Check className="w-4 h-4 text-sky-300 flex-shrink-0 mt-0.5" />
-                    <span>Arrive 10 minutes before your scheduled time for contactless digital check-in.</span>
+                    <span>{t('appt.prep1')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <Check className="w-4 h-4 text-sky-300 flex-shrink-0 mt-0.5" />
-                    <span>Bring a valid photo ID and updated dental insurance card.</span>
+                    <span>{t('appt.prep2')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <Check className="w-4 h-4 text-sky-300 flex-shrink-0 mt-0.5" />
-                    <span>Brush and floss thoroughly prior to your examination.</span>
+                    <span>{t('appt.prep3')}</span>
                   </li>
                 </ul>
               </div>
@@ -804,9 +829,9 @@ END:VCALENDAR`;
                   <CalendarIcon className="w-8 h-8" />
                 </div>
                 <div className="max-w-md mx-auto space-y-1">
-                  <h3 className="text-xl font-bold text-slate-900">No Appointments Found</h3>
+                  <h3 className="text-xl font-bold text-slate-900">{t('appt.noFound')}</h3>
                   <p className="text-sm text-slate-500">
-                    There are no {activeTab} visits matching your filter criteria.
+                    {t('appt.noFoundDesc').replace('{tab}', activeTab)}
                   </p>
                 </div>
                 <button
@@ -814,7 +839,7 @@ END:VCALENDAR`;
                   className="px-5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm shadow-md transition-all inline-flex items-center gap-2"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>Book Appointment Now</span>
+                  <span>{t('appt.bookNow')}</span>
                 </button>
               </div>
             ) : (
@@ -840,7 +865,7 @@ END:VCALENDAR`;
 
                     <div className="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/60 text-xs">
                       <div className="space-y-1">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Date & Time</span>
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">{t('appt.dateTime')}</span>
                         <p className="font-extrabold text-slate-900 flex items-center gap-1.5">
                           <CalendarIcon className="w-3.5 h-3.5 text-blue-600" />
                           <span>{appt.date}</span>
@@ -852,10 +877,10 @@ END:VCALENDAR`;
                       </div>
 
                       <div className="space-y-1">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Location</span>
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">{t('appt.location')}</span>
                         <p className="font-semibold text-slate-900 flex items-center gap-1">
                           <MapPin className="w-3.5 h-3.5 text-blue-600" />
-                          <span>SmiLab Plaza</span>
+                          <span>{t('appt.smiLabPlaza')}</span>
                         </p>
                         <p className="text-slate-500">Suite 400, NY 10001</p>
                       </div>
@@ -863,7 +888,7 @@ END:VCALENDAR`;
 
                     {appt.notes && (
                       <div className="bg-blue-50/50 p-3 rounded-2xl border border-blue-100/60 text-xs text-slate-700">
-                        <span className="font-bold text-blue-800 block mb-0.5">Clinical / Patient Note:</span>
+                        <span className="font-bold text-blue-800 block mb-0.5">{t('appt.note')}</span>
                         <p>{appt.notes}</p>
                       </div>
                     )}
@@ -875,7 +900,7 @@ END:VCALENDAR`;
                         className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors flex items-center gap-1.5"
                       >
                         <Download className="w-3.5 h-3.5 text-blue-600" />
-                        <span>Add to Calendar</span>
+                        <span>{t('appt.addToCalendar')}</span>
                       </button>
 
                       {appt.status !== 'cancelled' && appt.status !== 'completed' && (
@@ -889,14 +914,14 @@ END:VCALENDAR`;
                             className="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200/80 text-xs font-semibold transition-colors flex items-center gap-1"
                           >
                             <RefreshCw className="w-3.5 h-3.5 text-purple-600" />
-                            <span>Reschedule</span>
+                            <span>{t('appt.reschedule')}</span>
                           </button>
                           <button
                             onClick={() => setCancelModalAppt(appt)}
                             className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-xs font-semibold transition-colors flex items-center gap-1"
                           >
                             <XCircle className="w-3.5 h-3.5 text-rose-600" />
-                            <span>Cancel</span>
+                            <span>{t('appt.cancel')}</span>
                           </button>
                         </div>
                       )}
@@ -923,7 +948,7 @@ END:VCALENDAR`;
                   <RefreshCw className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg text-slate-900">Reschedule Appointment</h3>
+                  <h3 className="font-bold text-lg text-slate-900">{t('appt.rescheduleTitle')}</h3>
                   <p className="text-xs text-slate-500">ID: {rescheduleModalAppt.id}</p>
                 </div>
               </div>
@@ -937,14 +962,14 @@ END:VCALENDAR`;
 
             <form onSubmit={handleRescheduleSubmit} className="space-y-4">
               <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/60 space-y-1 text-xs text-slate-700">
-                <p><strong>Service:</strong> {rescheduleModalAppt.serviceTitle}</p>
-                <p><strong>Doctor:</strong> {rescheduleModalAppt.doctorName}</p>
-                <p><strong>Current Date/Time:</strong> {rescheduleModalAppt.date} at {rescheduleModalAppt.time}</p>
+                <p><strong>{t('appt.service')}</strong> {rescheduleModalAppt.serviceTitle}</p>
+                <p><strong>{t('appt.doctor')}</strong> {rescheduleModalAppt.doctorName}</p>
+                <p><strong>{t('appt.currentDateTime')}</strong> {rescheduleModalAppt.date} at {rescheduleModalAppt.time}</p>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  New Preferred Date
+                  {t('appt.newDate')}
                 </label>
                 <input
                   type="date"
@@ -957,7 +982,7 @@ END:VCALENDAR`;
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  New Preferred Time Slot
+                  {t('appt.newTime')}
                 </label>
                 <select
                   value={newTime}
@@ -982,7 +1007,7 @@ END:VCALENDAR`;
                   onClick={() => setRescheduleModalAppt(null)}
                   className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors"
                 >
-                  Cancel
+                  {t('appt.cancel')}
                 </button>
                 <button
                   type="submit"
@@ -990,7 +1015,7 @@ END:VCALENDAR`;
                   className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-md transition-colors flex items-center gap-2 disabled:opacity-50"
                 >
                   {isSubmitting ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-                  <span>Confirm Reschedule</span>
+                  <span>{t('appt.confirmReschedule')}</span>
                 </button>
               </div>
             </form>
@@ -1010,7 +1035,7 @@ END:VCALENDAR`;
                   <XCircle className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg text-slate-900">Cancel Appointment</h3>
+                  <h3 className="font-bold text-lg text-slate-900">{t('appt.cancelTitle')}</h3>
                   <p className="text-xs text-slate-500">ID: {cancelModalAppt.id}</p>
                 </div>
               </div>
@@ -1024,12 +1049,12 @@ END:VCALENDAR`;
 
             <form onSubmit={handleCancelSubmit} className="space-y-4">
               <p className="text-xs text-slate-600 leading-relaxed">
-                Are you sure you want to cancel your visit for <strong>{cancelModalAppt.serviceTitle}</strong> on <strong>{cancelModalAppt.date} at {cancelModalAppt.time}</strong>?
+                {t('appt.sureCancel')} <strong>{cancelModalAppt.serviceTitle}</strong> on <strong>{cancelModalAppt.date} at {cancelModalAppt.time}</strong>?
               </p>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Reason for cancellation (optional)
+                  {t('appt.cancelReason')}
                 </label>
                 <textarea
                   rows={3}
@@ -1052,7 +1077,7 @@ END:VCALENDAR`;
                   onClick={() => setCancelModalAppt(null)}
                   className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors"
                 >
-                  Keep Appointment
+                  {t('appt.keepAppt')}
                 </button>
                 <button
                   type="submit"
@@ -1060,7 +1085,7 @@ END:VCALENDAR`;
                   className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-md transition-colors flex items-center gap-2 disabled:opacity-50"
                 >
                   {isSubmitting ? <RefreshCw className="w-4 h-4 animate-spin" /> : <XCircle className="w-4 h-4" />}
-                  <span>Confirm Cancellation</span>
+                  <span>{t('appt.confirmCancellation')}</span>
                 </button>
               </div>
             </form>

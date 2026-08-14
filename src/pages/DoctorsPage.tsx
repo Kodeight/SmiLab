@@ -1,5 +1,6 @@
 import React from 'react';
 import { Doctor } from '../types';
+import { useI18n } from '../i18n';
 import { Star, Calendar, Phone, Award, Globe } from 'lucide-react';
 
 interface DoctorsPageProps {
@@ -8,18 +9,19 @@ interface DoctorsPageProps {
 }
 
 export const DoctorsPage: React.FC<DoctorsPageProps> = ({ doctors, onBookDoctor }) => {
+  const { t } = useI18n();
   return (
     <div id="doctors-page" className="py-12 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
       
       <div className="text-center max-w-2xl mx-auto space-y-3">
         <span className="text-xs font-bold uppercase tracking-widest text-blue-600 block">
-          OUR DENTAL TEAM
+          {t('doctorsPage.eyebrow')}
         </span>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight font-sans">
-          Meet Our Renowned Dental Specialists
+          {t('doctorsPage.heading')}
         </h1>
         <p className="text-slate-600 text-sm sm:text-base">
-          Our team combines top Ivy League clinical training with a patient-first, gentle care approach.
+          {t('doctorsPage.copy')}
         </p>
       </div>
 
@@ -53,7 +55,7 @@ export const DoctorsPage: React.FC<DoctorsPageProps> = ({ doctors, onBookDoctor 
                   {doc.rating}
                 </span>
                 <span>•</span>
-                <span>{doc.experienceYears} Yrs Exp</span>
+                <span>{doc.experienceYears} {t('doctorsPage.exp')}</span>
               </div>
 
               <div className="pt-3 flex items-center gap-3">
@@ -62,7 +64,7 @@ export const DoctorsPage: React.FC<DoctorsPageProps> = ({ doctors, onBookDoctor 
                   className="px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md flex items-center gap-2"
                 >
                   <Calendar className="w-3.5 h-3.5" />
-                  <span>Book Appointment</span>
+                  <span>{t('doctorsPage.book')}</span>
                 </button>
               </div>
             </div>

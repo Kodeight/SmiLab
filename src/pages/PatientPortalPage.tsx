@@ -25,6 +25,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useI18n } from '../i18n';
 import { Appointment, Doctor, DentalService } from '../types';
 import motionPresets from '../config/motionPresets';
 
@@ -54,6 +55,7 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
   onNavigateHome,
 }) => {
   const { user, logout, logoutAllSessions } = useAuth();
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<'appointments' | 'reports' | 'security'>('appointments');
 
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -145,7 +147,7 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
         body: JSON.stringify({ date: rescheduleDate, time: rescheduleTime, status: 'rescheduled' }),
       });
       if (res.ok) {
-        setActionSuccess('Appointment successfully rescheduled!');
+        setActionSuccess(t('portal.apptRescheduled'));
         setSelectedAppt(null);
         fetchPatientData();
       }
@@ -164,7 +166,7 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
         body: JSON.stringify({ status: 'cancelled', cancellationReason: cancelReason }),
       });
       if (res.ok) {
-        setActionSuccess('Appointment successfully cancelled.');
+        setActionSuccess(t('portal.apptCancelled'));
         setSelectedAppt(null);
         fetchPatientData();
       }
@@ -178,11 +180,11 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
     setSecErr(null);
     setSecMsg(null);
     if (newPassword.length < 8) {
-      setSecErr('New password must be at least 8 characters.');
+      setSecErr(t('portal.passwordTooShort'));
       return;
     }
     if (newPassword !== confirmNewPassword) {
-      setSecErr('Passwords do not match.');
+      setSecErr(t('portal.passwordMismatch'));
       return;
     }
 
@@ -194,20 +196,20 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
       });
       const data = await res.json();
       if (res.ok) {
-        setSecMsg('Password successfully updated!');
+        setSecMsg(t('portal.passwordUpdated'));
         setCurrentPassword('');
         setNewPassword('');
         setConfirmNewPassword('');
       } else {
-        setSecErr(data.error || 'Failed to update password.');
+        setSecErr(data.error || t('portal.passwordFailed'));
       }
     } catch (err) {
-      setSecErr('Network error.');
+      setSecErr(t('portal.networkError'));
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/60 pb-20 pt-6">
+    <div className="min-h-screen bg-slate-50/60 pb-20 pt-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         
         {/* Top Header Banner */}
@@ -219,14 +221,14 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                  Welcome back, {user?.firstName || 'Patient'}!
+                  {t('portal.welcome')}, {user?.firstName || 'Patient'}!
                 </h1>
                 <span className="text-[10px] uppercase tracking-wider font-extrabold text-blue-700 bg-blue-100 px-2.5 py-0.5 rounded-full border border-blue-200">
-                  Verified Patient
+                  {t('portal.verifiedPatient')}
                 </span>
               </div>
               <p className="text-xs text-slate-500 font-medium mt-1">
-                {user?.email} • Patient ID: {user?.id || 'pat-1001'}
+                {user?.email} • {t('portal.patientId')}: {user?.id || 'pat-1001'}
               </p>
             </div>
           </div>
@@ -237,7 +239,7 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
               className="flex-1 sm:flex-none px-5 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
             >
               <Plus className="w-4 h-4" />
-              <span>Book Appointment</span>
+              <span>{t('portal.bookAppointment')}</span>
             </button>
 
             <button
@@ -269,7 +271,7 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
             <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
               <div className="space-y-2">
                 <span className="text-[10px] uppercase font-bold tracking-widest text-sky-400 bg-sky-950/60 px-3 py-1 rounded-full border border-sky-500/30">
-                  Next Scheduled Visit
+                  {t('portal.nextVisit')}
                 </span>
                 <h3 className="text-xl sm:text-2xl font-extrabold">{nextAppointment.serviceTitle}</h3>
                 <div className="flex flex-wrap items-center gap-4 text-xs text-slate-300 font-medium">
@@ -297,7 +299,7 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
                   onClick={() => setSelectedAppt(nextAppointment)}
                   className="px-5 py-2.5 rounded-full bg-white text-slate-900 hover:bg-slate-100 font-bold text-xs transition-all shadow-md"
                 >
-                  Manage / Reschedule
+                  {t('portal.manageReschedule')}
                 </button>
               </div>
             </div>
@@ -315,7 +317,7 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
             }`}
           >
             <Calendar className="w-4 h-4" />
-            <span>My Appointments ({appointments.length})</span>
+            <span>{t('portal.appointmentsTab')} ({appointments.length})</span>
           </button>
 
           <button
@@ -327,7 +329,7 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
             }`}
           >
             <FileText className="w-4 h-4" />
-            <span>Medical Reports & X-Rays ({reports.length})</span>
+            <span>{t('portal.reportsTab')} ({reports.length})</span>
           </button>
 
           <button
@@ -339,7 +341,7 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
             }`}
           >
             <Shield className="w-4 h-4" />
-            <span>Account Security</span>
+            <span>{t('portal.security')}</span>
           </button>
         </div>
 
@@ -349,18 +351,18 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
             {/* Upcoming Section */}
             <div className="space-y-3">
               <h3 className="text-sm font-extrabold uppercase text-slate-400 tracking-wider">
-                Upcoming Visits ({upcomingAppointments.length})
+                {t('portal.upcoming')} ({upcomingAppointments.length})
               </h3>
 
               {upcomingAppointments.length === 0 ? (
                 <div className="bg-white rounded-3xl p-8 border border-slate-200 text-center space-y-3 shadow-2xs">
                   <Calendar className="w-10 h-10 text-slate-300 mx-auto" />
-                  <p className="text-sm font-bold text-slate-700">No upcoming appointments scheduled</p>
+                  <p className="text-sm font-bold text-slate-700">{t('portal.noUpcoming')}</p>
                   <button
                     onClick={() => onOpenBooking()}
                     className="px-5 py-2.5 rounded-full bg-blue-600 text-white text-xs font-bold shadow-md"
                   >
-                    Schedule Your Next Dental Visit
+                    {t('portal.scheduleNow')}
                   </button>
                 </div>
               ) : (
@@ -376,7 +378,7 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
                             {appt.id}
                           </span>
                           <h4 className="font-extrabold text-slate-900 text-base mt-1.5">{appt.serviceTitle}</h4>
-                          <p className="text-xs text-slate-500 font-medium">With {appt.doctorName}</p>
+                          <p className="text-xs text-slate-500 font-medium">{t('portal.with')} {appt.doctorName}</p>
                         </div>
                         <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider ${
                           appt.status === 'confirmed'
@@ -389,11 +391,11 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
 
                       <div className="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-2xl text-xs text-slate-700 font-semibold">
                         <div>
-                          <span className="text-[10px] text-slate-400 uppercase block font-bold">Date</span>
+                          <span className="text-[10px] text-slate-400 uppercase block font-bold">{t('portal.date')}</span>
                           {appt.date}
                         </div>
                         <div>
-                          <span className="text-[10px] text-slate-400 uppercase block font-bold">Time</span>
+                          <span className="text-[10px] text-slate-400 uppercase block font-bold">{t('portal.time')}</span>
                           {appt.time}
                         </div>
                       </div>
@@ -403,7 +405,7 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
                           onClick={() => setSelectedAppt(appt)}
                           className="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors"
                         >
-                          Modify / Cancel
+                          {t('portal.modifyCancel')}
                         </button>
                       </div>
                     </div>
@@ -415,13 +417,13 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
             {/* Past History Section */}
             <div className="space-y-3 pt-4">
               <h3 className="text-sm font-extrabold uppercase text-slate-400 tracking-wider">
-                Completed Care History ({pastAppointments.length})
+                {t('portal.completedCare')} ({pastAppointments.length})
               </h3>
 
               <div className="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-xs">
                 {pastAppointments.length === 0 ? (
                   <div className="p-8 text-center text-xs font-semibold text-slate-400">
-                    No past appointment history found.
+                    {t('portal.noPast')}
                   </div>
                 ) : (
                   <div className="divide-y divide-slate-100">
@@ -445,7 +447,7 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
                           className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5"
                         >
                           <Download className="w-3.5 h-3.5" />
-                          <span>Receipt</span>
+                          <span>{t('portal.receipt')}</span>
                         </button>
                       </div>
                     ))}
@@ -473,13 +475,13 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
                   <p className="text-xs text-slate-600 font-medium leading-relaxed">{rep.summary}</p>
 
                   <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-medium">
-                    <span>Practitioner: {rep.doctorName}</span>
+                    <span>{t('portal.practitioner')}: {rep.doctorName}</span>
                     <button
                       onClick={() => alert(`Downloading clinical report ${rep.id}...`)}
                       className="text-blue-600 font-bold hover:underline flex items-center gap-1"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      <span>Download PDF</span>
+                      <span>{t('portal.downloadPdf')}</span>
                     </button>
                   </div>
                 </div>
@@ -498,8 +500,8 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
                   <KeyRound className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="font-extrabold text-slate-900 text-sm">Update Password</h4>
-                  <p className="text-xs text-slate-500">Secure your account credentials</p>
+                  <h4 className="font-extrabold text-slate-900 text-sm">{t('portal.updatePassword')}</h4>
+                  <p className="text-xs text-slate-500">{t('portal.secureCredentials')}</p>
                 </div>
               </div>
 
@@ -517,7 +519,7 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
 
               <form onSubmit={handlePasswordChange} className="space-y-3">
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase">Current Password</label>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase">{t('portal.currentPassword')}</label>
                   <input
                     type="password"
                     required
@@ -528,7 +530,7 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase">New Password</label>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase">{t('portal.newPassword')}</label>
                   <input
                     type="password"
                     required
@@ -539,7 +541,7 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase">Confirm New Password</label>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase">{t('portal.confirmNewPassword')}</label>
                   <input
                     type="password"
                     required
@@ -553,8 +555,8 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
                   type="submit"
                   className="w-full py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider shadow-sm"
                 >
-                  Update Password
-                </button>
+{t('portal.updatePasswordButton')}
+              </button>
               </form>
             </div>
 
@@ -565,8 +567,8 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
                   <Shield className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="font-extrabold text-slate-900 text-sm">Active Login Sessions</h4>
-                  <p className="text-xs text-slate-500">Manage authenticated devices</p>
+                  <h4 className="font-extrabold text-slate-900 text-sm">{t('portal.activeSessions')}</h4>
+                  <p className="text-xs text-slate-500">{t('portal.manageDevices')}</p>
                 </div>
               </div>
 
@@ -574,11 +576,11 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                    <span className="text-xs font-bold text-slate-900">Current Device (Active)</span>
+                    <span className="text-xs font-bold text-slate-900">{t('portal.currentDevice')}</span>
                   </div>
                   <span className="text-[10px] text-slate-400 font-semibold uppercase">Chrome / macOS</span>
                 </div>
-                <p className="text-[11px] text-slate-500">Logged in via HttpOnly session token</p>
+                <p className="text-[11px] text-slate-500">{t('portal.sessionInfo')}</p>
               </div>
 
               <div className="pt-2 border-t border-slate-100">
@@ -586,7 +588,7 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
                   onClick={logoutAllSessions}
                   className="w-full py-2.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs uppercase tracking-wider border border-rose-200 transition-colors"
                 >
-                  Log Out of All Devices & Sessions
+                  {t('portal.logoutAll')}
                 </button>
               </div>
             </div>
@@ -607,12 +609,12 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
             </button>
 
             <h3 className="font-black text-slate-900 text-lg">
-              Manage Appointment ({selectedAppt.id})
+              {t('portal.manageAppointment')} ({selectedAppt.id})
             </h3>
 
             <div className="space-y-4">
               <form onSubmit={handleRescheduleSubmit} className="space-y-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                <h4 className="font-bold text-xs text-slate-800 uppercase tracking-wider">Reschedule Date & Time</h4>
+                <h4 className="font-bold text-xs text-slate-800 uppercase tracking-wider">{t('portal.rescheduleDateTime')}</h4>
                 <div className="grid grid-cols-2 gap-2">
                   <input
                     type="date"
@@ -635,15 +637,15 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
                   type="submit"
                   className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase"
                 >
-                  Confirm Reschedule
+                  {t('portal.confirmRescheduleBtn')}
                 </button>
               </form>
 
               <form onSubmit={handleCancelSubmit} className="space-y-3 p-4 rounded-2xl bg-rose-50/50 border border-rose-200">
-                <h4 className="font-bold text-xs text-rose-800 uppercase tracking-wider">Cancel Appointment</h4>
+                <h4 className="font-bold text-xs text-rose-800 uppercase tracking-wider">{t('portal.cancelAppointmentBtn')}</h4>
                 <input
                   type="text"
-                  placeholder="Reason for cancellation (optional)"
+                  placeholder={t('portal.cancelReason')}
                   value={cancelReason}
                   onChange={e => setCancelReason(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white text-xs font-semibold text-slate-800"
@@ -652,7 +654,7 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
                   type="submit"
                   className="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs uppercase"
                 >
-                  Cancel Appointment
+                  {t('portal.cancelButton')}
                 </button>
               </form>
             </div>

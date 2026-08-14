@@ -42,7 +42,7 @@ export const DoctorsSection: React.FC<DoctorsSectionProps> = ({
 
         {/* Doctors Card Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {doctors.map(doc => (
+          {doctors.slice(0, 4).map(doc => (
             <div
               key={doc.id}
               className="liquid-glass-card rounded-[28px] p-4 flex flex-col justify-between group"

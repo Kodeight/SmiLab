@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Sparkles, X, AlertTriangle, CheckCircle, Clock, Calendar, Shield, ArrowRight } from 'lucide-react';
 import { AiSymptomResult } from '../types';
+import { useI18n } from '../i18n';
 
 interface AiAssistantModalProps {
   isOpen: boolean;
@@ -19,6 +20,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AiSymptomResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { t } = useI18n();
 
   if (!isOpen) return null;
 
@@ -67,8 +69,8 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-md animate-in fade-in">
-      <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 border border-slate-200 shadow-2xl relative space-y-6 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-lg animate-in fade-in">
+      <div className="apple-material-3 rounded-[28px] max-w-2xl w-full p-6 sm:p-8 relative space-y-6 max-h-[90vh] overflow-y-auto">
         
         {/* Close Button */}
         <button
@@ -84,8 +86,8 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-extrabold text-slate-900 text-lg">SmiLab AI Dental Triage</h3>
-            <p className="text-xs text-slate-500">Powered by Gemini AI Clinical Assistance</p>
+            <h3 className="font-extrabold text-slate-900 text-lg">{t('ai.title')}</h3>
+            <p className="text-xs text-slate-500">Powered by Gemini AI</p>
           </div>
         </div>
 
@@ -93,15 +95,15 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Describe your symptoms or concern:
+                {t('ai.placeholder')}
               </label>
               <textarea
                 rows={3}
                 required
                 value={symptomText}
                 onChange={e => setSymptomText(e.target.value)}
-                placeholder="e.g. Sharp pain when drinking iced water on my upper left molar..."
-                className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                placeholder={t('ai.placeholder')}
+                className="w-full bg-white/60 border border-slate-200 rounded-2xl p-3.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
               />
             </div>
 
@@ -113,7 +115,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
                 <select
                   value={duration}
                   onChange={e => setDuration(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs font-medium text-slate-800"
+                  className="w-full bg-white/60 border border-slate-200 rounded-2xl p-3 text-xs font-medium text-slate-800"
                 >
                   <option value="Just started today">Just started today</option>
                   <option value="1-3 days">1-3 days</option>
@@ -147,17 +149,17 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-700 hover:to-sky-600 text-white font-bold text-xs shadow-md shadow-blue-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              className="apple-btn-primary min-h-12 w-full text-xs inline-flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {loading ? (
                 <>
                   <Sparkles className="w-4 h-4 animate-spin" />
-                  <span>Analyzing Dental Symptoms...</span>
+                  <span>{t('ai.thinking')}</span>
                 </>
               ) : (
                 <>
                   <Sparkles className="w-4 h-4" />
-                  <span>Analyze Symptoms with AI</span>
+                  <span>{t('ai.title')}</span>
                 </>
               )}
             </button>

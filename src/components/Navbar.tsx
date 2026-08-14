@@ -1,15 +1,14 @@
-import React, { useState } from 'react';
-import { Sparkles, Calendar, Menu, X, Shield, ChevronDown, User, LogOut, LayoutDashboard, KeyRound } from 'lucide-react';
-import { ToothLogoBadge } from './ToothLogo';
+import React, { useEffect, useState } from 'react';
+import { Calendar, ChevronDown, LayoutDashboard, LogIn, LogOut, Menu, User, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { Locale, useI18n } from '../i18n';
 
 interface NavbarProps {
   currentView?: string;
   activeView?: string;
   onNavigate: (view: string) => void;
   onOpenBooking: () => void;
-  onOpenAiAssistant: () => void;
-  onOpenAuthModal: (tab?: 'login' | 'signup') => void;
+  onOpenAuthModal: (tab?: 'login' | 'signup' | 'forgot' | 'activate') => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -17,244 +16,147 @@ export const Navbar: React.FC<NavbarProps> = ({
   activeView,
   onNavigate,
   onOpenBooking,
-  onOpenAiAssistant,
   onOpenAuthModal,
 }) => {
   const { user, isAuthenticated, isPatient, isAdminOrStaff, logout } = useAuth();
+  const { t, locale, setLocale } = useI18n();
   const active = currentView || activeView || 'home';
-
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const [compressed, setCompressed] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setCompressed(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const navItems = [
-    { label: 'Home', id: 'home' },
-    { label: 'Services', id: 'services' },
-    { label: 'Doctors', id: 'doctors' },
-    { label: 'About', id: 'about' },
-    { label: 'Blog', id: 'blog' },
-    { label: 'Contact', id: 'contact' },
+    { label: t('nav.home'), id: 'home' },
+    { label: t('nav.about'), id: 'about' },
+    { label: t('nav.services'), id: 'services' },
+    { label: t('nav.doctors'), id: 'doctors' },
+    { label: t('nav.blog'), id: 'blog' },
+    { label: t('nav.contact'), id: 'contact' },
   ];
 
-  const handleNavClick = (id: string) => {
+  const go = (id: string) => {
     onNavigate(id);
     setMobileMenuOpen(false);
     setUserDropdownOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  return (
-    <header id="main-header" className="sticky top-4 z-50 px-4 max-w-7xl mx-auto transition-all">
-      <div className="liquid-glass rounded-full px-5 py-3 flex items-center justify-between shadow-xl shadow-slate-900/5">
-        
-        {/* Brand Logo */}
-        <div
-          onClick={() => handleNavClick('home')}
-          className="flex items-center gap-3 cursor-pointer group select-none"
-          id="brand-logo"
-        >
-          <ToothLogoBadge />
-          <div>
-            <span className="font-bold text-lg tracking-tight text-slate-900 font-sans block leading-none">
-              Smi<span className="text-blue-600">Lab</span>
-            </span>
-            <span className="text-[10px] tracking-widest text-slate-400 font-medium uppercase block mt-0.5">
-              Modern Dental Studio
-            </span>
-          </div>
-        </div>
-
-        {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center gap-1 bg-slate-100/60 p-1 rounded-full border border-slate-200/50">
-          {navItems.map(item => {
-            const isActive = active === item.id;
-            return (
-              <button
-                key={item.id}
-                id={`nav-${item.id}`}
-                onClick={() => handleNavClick(item.id)}
-                className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
-                  isActive
-                    ? 'bg-white text-blue-600 shadow-xs border border-slate-200/60 font-semibold'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Right Action Group */}
-        <div className="hidden sm:flex items-center gap-2.5">
-          {/* AI Assistant Pill Button */}
-          <button
-            id="ai-assistant-btn"
-            onClick={onOpenAiAssistant}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-gradient-to-r from-sky-50 to-blue-50 text-blue-700 border border-blue-200/60 hover:border-blue-300 hover:bg-blue-100/60 transition-all shadow-2xs group"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-blue-600 group-hover:rotate-12 transition-transform" />
-            <span>AI Triage</span>
-          </button>
-
-          {/* Book Appointment CTA */}
-          <button
-            id="book-appointment-header-btn"
-            onClick={onOpenBooking}
-            className="flex items-center gap-2 px-5 py-2 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 shadow-md shadow-blue-500/25 hover:shadow-blue-500/40 hover:-translate-y-0.5 transition-all"
-          >
-            <Calendar className="w-3.5 h-3.5" />
-            <span>Book Visit</span>
-          </button>
-
-          {/* Authentication State Button / Menu */}
-          {!isAuthenticated ? (
-            <div className="flex items-center gap-1.5 pl-1 border-l border-slate-200/80">
-              <button
-                id="login-header-btn"
-                onClick={() => onOpenAuthModal('login')}
-                className="px-4 py-2 rounded-full text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-blue-600 transition-all"
-              >
-                Log in
-              </button>
-              <button
-                id="signup-header-btn"
-                onClick={() => onOpenAuthModal('signup')}
-                className="px-4 py-2 rounded-full text-xs font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 border border-blue-200/60 transition-all"
-              >
-                Sign up
-              </button>
-            </div>
-          ) : (
-            <div className="relative pl-1 border-l border-slate-200/80">
-              <button
-                id="user-profile-menu-btn"
-                onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-all border border-slate-200"
-              >
-                <div className="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-[10px]">
-                  {user?.firstName ? user.firstName[0].toUpperCase() : 'U'}
-                </div>
-                <span className="max-w-[90px] truncate">{user?.firstName}</span>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-              </button>
-
-              {userDropdownOpen && (
-                <div className="absolute right-0 mt-3 w-56 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-200 p-2 z-50 animate-in fade-in zoom-in-95">
-                  <div className="px-3 py-2 border-b border-slate-100 mb-1">
-                    <p className="text-xs font-bold text-slate-900">{user?.firstName} {user?.lastName}</p>
-                    <p className="text-[11px] text-slate-500 truncate">{user?.email}</p>
-                    <span className="inline-block mt-1 text-[9px] uppercase font-extrabold tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">
-                      Role: {user?.role.replace('_', ' ')}
-                    </span>
-                  </div>
-
-                  {isPatient && (
-                    <button
-                      onClick={() => handleNavClick('account')}
-                      className="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-600 flex items-center gap-2 transition-colors"
-                    >
-                      <User className="w-4 h-4" />
-                      <span>My Patient Account</span>
-                    </button>
-                  )}
-
-                  {isAdminOrStaff && (
-                    <button
-                      onClick={() => handleNavClick('admin')}
-                      className="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-600 flex items-center gap-2 transition-colors"
-                    >
-                      <LayoutDashboard className="w-4 h-4" />
-                      <span>Staff Dashboard</span>
-                    </button>
-                  )}
-
-                  <div className="border-t border-slate-100 mt-1 pt-1">
-                    <button
-                      onClick={() => { logout(); setUserDropdownOpen(false); }}
-                      className="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 flex items-center gap-2 transition-colors"
-                    >
-                      <LogOut className="w-4 h-4" />
-                      <span>Sign Out</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Mobile Hamburger Toggle */}
+  const LanguageSwitch = ({ compact = false }: { compact?: boolean }) => (
+    <div className="inline-flex rounded-full bg-white/55 p-1 border border-white/70 shadow-inner" aria-label={t('nav.language')}>
+      {(['en', 'fr'] as Locale[]).map(item => (
         <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200"
+          key={item}
+          type="button"
+          aria-pressed={locale === item}
+          onClick={() => setLocale(item)}
+          className={`min-h-8 px-3 rounded-full text-[11px] font-bold transition-all ${locale === item ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'} ${compact ? 'flex-1' : ''}`}
         >
-          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          {item.toUpperCase()}
         </button>
-      </div>
+      ))}
+    </div>
+  );
 
-      {/* Mobile Drawer Menu */}
-      {mobileMenuOpen && (
-        <div className="md:hidden mt-2 liquid-glass rounded-3xl p-4 border border-slate-200 shadow-2xl space-y-3 animate-in fade-in">
-          <div className="flex flex-col gap-1">
+  const navItemClasses = (itemId: string) => {
+    const isActive = active === itemId;
+    return `relative min-h-9 px-4 rounded-full text-sm font-semibold transition-all ${isActive ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600 hover:bg-white/70 hover:text-slate-950'}`;
+  };
+
+  const navItemMobileClasses = (itemId: string) => {
+    const isActive = active === itemId;
+    return `min-h-11 rounded-2xl px-4 text-left text-sm font-bold ${isActive ? 'bg-blue-600 text-white' : 'text-slate-700 hover:bg-slate-100'}`;
+  };
+
+  return (
+    <header className="fixed top-3 sm:top-5 left-0 right-0 z-50 px-3 pointer-events-none">
+      <div
+        className={`pointer-events-auto mx-auto max-w-6xl rounded-full border border-white/70 bg-white/70 shadow-[0_18px_50px_rgba(15,23,42,.10)] backdrop-blur-2xl transition-all duration-300 ${
+          compressed ? 'px-3 py-2 bg-white/86 scale-[.985]' : 'px-4 py-3'
+        }`}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <button onClick={() => go('home')} className="flex items-center gap-2.5 rounded-full pr-2 text-left">
+            <img src="/smilab.png" alt="SmiLab" className="h-14 w-auto object-contain sm:h-16" />
+          </button>
+
+          <nav className="hidden lg:flex items-center gap-1">
             {navItems.map(item => (
               <button
                 key={item.id}
-                onClick={() => handleNavClick(item.id)}
-                className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
-                  active === item.id
-                    ? 'bg-blue-600 text-white'
-                    : 'text-slate-700 hover:bg-slate-100'
-                }`}
+                onClick={() => go(item.id)}
+                className={navItemClasses(item.id)}
               >
+                {item.label}
+                {active === item.id && (
+                  <span className="absolute -bottom-0.5 left-1/2 h-1 w-5 -translate-x-1/2 rounded-full bg-blue-600" aria-hidden="true" />
+                )}
+              </button>
+            ))}
+          </nav>
+
+          <div className="hidden md:flex items-center gap-2">
+            <LanguageSwitch />
+            <button onClick={onOpenBooking} className="h-10 shrink-0 whitespace-nowrap px-4 rounded-full bg-blue-600 text-white text-sm font-bold shadow-lg shadow-blue-600/25 active:scale-95 transition-all">
+              <span className="inline-flex items-center gap-2"><Calendar className="w-4 h-4" />{t('nav.book')}</span>
+            </button>
+            {!isAuthenticated ? (
+              <button onClick={() => onOpenAuthModal('login')} className="h-10 w-10 shrink-0 rounded-full bg-white text-slate-800 grid place-items-center border border-slate-200 hover:border-blue-200" aria-label={t('nav.login')}>
+                <LogIn className="w-4 h-4" />
+              </button>
+            ) : (
+              <div className="relative">
+                <button onClick={() => setUserDropdownOpen(v => !v)} className="min-h-10 px-2.5 rounded-full bg-white border border-slate-200 flex items-center gap-2 text-sm font-bold">
+                  <span className="w-7 h-7 rounded-full bg-blue-600 text-white grid place-items-center">{user?.firstName?.[0] || 'U'}</span>
+                  <ChevronDown className="w-4 h-4 text-slate-400" />
+                </button>
+                {userDropdownOpen && (
+                  <div className="absolute right-0 mt-3 w-60 rounded-2xl border border-white/80 bg-white/90 p-2 shadow-2xl backdrop-blur-xl">
+                    <div className="px-3 py-2 border-b border-slate-100">
+                      <p className="text-sm font-bold">{user?.firstName} {user?.lastName}</p>
+                      <p className="text-xs text-slate-500 truncate">{user?.email}</p>
+                    </div>
+                    {isPatient && <button onClick={() => go('account')} className="nav-menu-item"><User className="w-4 h-4" />{t('nav.account')}</button>}
+                    {isAdminOrStaff && <button onClick={() => go('admin')} className="nav-menu-item"><LayoutDashboard className="w-4 h-4" />{t('nav.dashboard')}</button>}
+                    <button onClick={() => { logout(); setUserDropdownOpen(false); }} className="nav-menu-item text-rose-600"><LogOut className="w-4 h-4" />{t('nav.logout')}</button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <button onClick={() => setMobileMenuOpen(v => !v)} className="md:hidden min-h-11 min-w-11 rounded-full bg-white/75 text-slate-800 grid place-items-center border border-white">
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </div>
+
+      {mobileMenuOpen && (
+        <div className="pointer-events-auto mx-auto mt-2 max-w-6xl rounded-[28px] border border-white/75 bg-white/88 p-4 shadow-2xl backdrop-blur-2xl md:hidden">
+          <div className="grid gap-1">
+            {navItems.map(item => (
+              <button key={item.id} onClick={() => go(item.id)} className={navItemMobileClasses(item.id)}>
                 {item.label}
               </button>
             ))}
           </div>
-
-          <div className="pt-3 border-t border-slate-200 space-y-2">
+          <div className="mt-4 grid gap-3 border-t border-slate-200 pt-4">
+            <LanguageSwitch compact />
+            <button onClick={onOpenBooking} className="min-h-12 rounded-2xl bg-blue-600 text-white text-sm font-bold">{t('nav.book')}</button>
             {!isAuthenticated ? (
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={() => { setMobileMenuOpen(false); onOpenAuthModal('login'); }}
-                  className="py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold"
-                >
-                  Log in
-                </button>
-                <button
-                  onClick={() => { setMobileMenuOpen(false); onOpenAuthModal('signup'); }}
-                  className="py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold"
-                >
-                  Sign up
-                </button>
-              </div>
+              <button onClick={() => onOpenAuthModal('login')} className="min-h-12 rounded-2xl bg-slate-100 text-slate-900 text-sm font-bold">{t('nav.login')}</button>
             ) : (
-              <div className="space-y-2">
-                {isPatient && (
-                  <button
-                    onClick={() => handleNavClick('account')}
-                    className="w-full py-2.5 rounded-xl bg-blue-50 text-blue-700 font-bold text-xs flex items-center justify-center gap-2"
-                  >
-                    <User className="w-4 h-4" />
-                    <span>My Patient Account</span>
-                  </button>
-                )}
-                {isAdminOrStaff && (
-                  <button
-                    onClick={() => handleNavClick('admin')}
-                    className="w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs flex items-center justify-center gap-2"
-                  >
-                    <LayoutDashboard className="w-4 h-4" />
-                    <span>Staff Dashboard</span>
-                  </button>
-                )}
-                <button
-                  onClick={() => { logout(); setMobileMenuOpen(false); }}
-                  className="w-full py-2 rounded-xl bg-rose-50 text-rose-700 font-bold text-xs flex items-center justify-center gap-2"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span>Sign Out</span>
-                </button>
-              </div>
+              <>
+                {isPatient && <button onClick={() => go('account')} className="min-h-12 rounded-2xl bg-slate-100 text-slate-900 text-sm font-bold">{t('nav.account')}</button>}
+                {isAdminOrStaff && <button onClick={() => go('admin')} className="min-h-12 rounded-2xl bg-slate-950 text-white text-sm font-bold">{t('nav.dashboard')}</button>}
+                <button onClick={() => { logout(); setMobileMenuOpen(false); }} className="min-h-12 rounded-2xl bg-rose-50 text-rose-700 text-sm font-bold">{t('nav.logout')}</button>
+              </>
             )}
           </div>
         </div>

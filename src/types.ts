@@ -1,4 +1,4 @@
-export type UserRole = 'super_admin' | 'admin' | 'receptionist' | 'dentist' | 'patient';
+export type UserRole = 'super_admin' | 'admin' | 'staff' | 'receptionist' | 'dentist' | 'patient';
 
 export type AppointmentStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'rescheduled';
 
