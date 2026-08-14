@@ -174,7 +174,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         {/* Modal Header */}
         <div className="text-center space-y-1.5">
-          <img src="/smilab.png" alt="SmiLab" className="h-12 w-auto object-contain mx-auto mb-2" />
+          <img src="/smilab.png" alt="SmiLab" className="h-16 w-auto object-contain mx-auto mb-2" />
           <h3 className="text-xl font-black text-slate-900 tracking-tight">
             {tab === 'login' && t('auth.login')}
             {tab === 'signup' && t('auth.signup')}

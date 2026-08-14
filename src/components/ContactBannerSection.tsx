@@ -66,20 +66,32 @@ export const ContactBannerSection: React.FC<ContactBannerSectionProps> = ({ onBo
 
             {/* Right Mini Map Preview */}
             <div className="lg:col-span-3">
-              <div className="rounded-2xl overflow-hidden border border-white/10 shadow-lg aspect-square relative bg-slate-800 flex flex-col items-center justify-center p-4 text-center">
-                <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-lg mb-2 animate-bounce">
-                  <MapPin className="w-5 h-5" />
+              <div className="rounded-2xl overflow-hidden border border-white/10 shadow-lg aspect-square relative flex flex-col items-center justify-center p-4 text-center">
+                {/* Blurred background image */}
+                <div className="absolute inset-0 z-0">
+                  <img
+                    src="/images/modern_dental_studio_1785945206585.jpg"
+                    alt=""
+                    className="w-full h-full object-cover scale-110 blur-md"
+                    referrerPolicy="no-referrer"
+                  />
+                  <div className="absolute inset-0 bg-blue-950/50" />
                 </div>
-                <span className="font-bold text-xs text-white">Manhattan Clinic</span>
-                <span className="text-[11px] text-slate-400">Valet Parking Available</span>
-                <a
-                  href="https://maps.google.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 px-3 py-1 rounded-full bg-white/10 hover:bg-white/25 backdrop-blur-xl border border-white/25 text-[10px] font-semibold text-white shadow-lg shadow-black/10 transition-all hover:scale-105"
-                >
-                  Get Directions
-                </a>
+                <div className="relative z-10 flex flex-col items-center">
+                  <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-lg mb-2 animate-bounce">
+                    <MapPin className="w-5 h-5" />
+                  </div>
+                  <span className="font-bold text-xs text-white">Manhattan Clinic</span>
+                  <span className="text-[11px] text-slate-300">Valet Parking Available</span>
+                  <a
+                    href="https://maps.google.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 px-3 py-1 rounded-full bg-white/10 hover:bg-white/25 backdrop-blur-xl border border-white/25 text-[10px] font-semibold text-white shadow-lg shadow-black/10 transition-all hover:scale-105"
+                  >
+                    Get Directions
+                  </a>
+                </div>
               </div>
             </div>
 

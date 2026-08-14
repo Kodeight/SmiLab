@@ -410,7 +410,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </button>
           <div className="h-4 w-px bg-slate-200 hidden sm:block" />
           <div className="flex items-center gap-2">
-            <img src="/smilab.png" alt="SmiLab" className="h-8 w-auto object-contain" />
+            <img src="/smilab.png" alt="SmiLab" className="h-12 w-auto object-contain" />
             <span className="font-extrabold text-sm text-slate-900 tracking-tight">SmiLab Staff Workspace</span>
           </div>
         </div>

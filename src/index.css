@@ -1,16 +1,27 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro", sans-serif;
+}
+
 @layer base {
   :root {
-    --font-apple: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
     --color-bg: #f8fafc;
     --color-primary: #2563eb;
     --color-accent: #38bdf8;
     --color-dark: #0f172a;
   }
 
+  html {
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
-    font-family: var(--font-apple);
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     background-color: var(--color-bg);
@@ -19,10 +30,24 @@
     overflow-x: hidden;
   }
 
+  /* Display / headings: Manrope, tight leading, negative tracking as size grows */
   h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
     letter-spacing: -0.028em;
     color: #0f172a;
+    line-height: 1.08;
   }
+
+  h1 { letter-spacing: -0.035em; }
+  h2 { letter-spacing: -0.03em; }
+  h3 { letter-spacing: -0.022em; }
+
+  p { line-height: 1.65; }
+}
+
+/* Utility: small text gets a slight positive tracking bump for legibility */
+.tracking-ui {
+  letter-spacing: 0.03em;
 }
 
 /* Apple Design System - Material System */

@@ -40,7 +40,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenBooking }) => 
               }}
               className="flex items-center cursor-pointer group select-none"
             >
-              <img src="/smilab.png" alt="SmiLab" className="h-14 w-auto object-contain" />
+              <img src="/smilab.png" alt="SmiLab" className="h-20 w-auto object-contain" />
             </div>
 
             <p className="text-blue-900 text-xs leading-relaxed max-w-sm">

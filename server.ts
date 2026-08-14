@@ -524,7 +524,7 @@ async function createApp() {
       res.setHeader('Strict-Transport-Security', 'max-age=15552000; includeSubDomains');
       res.setHeader(
         'Content-Security-Policy',
-        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
       );
     }
     next();
@@ -1063,26 +1063,28 @@ async function createApp() {
 
   // AI Symptom Checker / Dental Assistant
   app.post('/api/ai/symptom-checker', async (req: Request, res: Response) => {
+    const { description, duration, painLevel } = req.body || {};
+    const fallbackTriage = () => ({
+      summary: `Based on your symptoms (${description}, pain level: ${painLevel}/10), our dental team recommends a professional oral evaluation.`,
+      urgency: painLevel > 7 ? 'High' : painLevel > 4 ? 'Medium' : 'Low',
+      recommendedServices: painLevel > 6 ? ['General Dentistry', 'Dental Implants'] : ['General Dentistry', 'Teeth Whitening'],
+      possibleCauses: ['Localized enamel or dentin sensitivity', 'Mild gingival tissue inflammation', 'Early stage cavity or micro-fracture'],
+      homeCareTips: [
+        'Rinse gently with warm saline solution.',
+        'Avoid extreme hot or cold beverages.',
+        'Use a soft-bristled toothbrush and desensitizing fluoride toothpaste.'
+      ],
+      disclaimer: 'This AI consultation is for informational triage and does not replace a formal clinical examination by a licensed dentist.'
+    });
+
     try {
-      const { description, duration, painLevel } = req.body;
       if (!description) {
         return res.status(400).json({ error: 'Symptom description is required.' });
       }
 
       const ai = getAiClient();
       if (!ai) {
-        return res.json({
-          summary: `Based on your symptoms (${description}, pain level: ${painLevel}/10), our dental team recommends a professional oral evaluation.`,
-          urgency: painLevel > 7 ? 'High' : painLevel > 4 ? 'Medium' : 'Low',
-          recommendedServices: painLevel > 6 ? ['General Dentistry', 'Dental Implants'] : ['General Dentistry', 'Teeth Whitening'],
-          possibleCauses: ['Localized enamel or dentin sensitivity', 'Mild gingival tissue inflammation', 'Early stage cavity or micro-fracture'],
-          homeCareTips: [
-            'Rinse gently with warm saline solution.',
-            'Avoid extreme hot or cold beverages.',
-            'Use a soft-bristled toothbrush and desensitizing fluoride toothpaste.'
-          ],
-          disclaimer: 'This AI consultation is for informational triage and does not replace a formal clinical examination by a licensed dentist.'
-        });
+        return res.json(fallbackTriage());
       }
 
       const prompt = `
@@ -1123,15 +1125,18 @@ Do not wrap in backticks or Markdown.
       const cleanJson = responseText.replace(/```json/g, '').replace(/```/g, '').trim();
       const parsed = JSON.parse(cleanJson);
 
+      if (!parsed || !parsed.summary) {
+        throw new Error('AI response did not contain a valid summary.');
+      }
+
       createAuditLog('AI Assistant', 'patient', 'AI_SYMPTOM_CHECK', `Checked symptoms: ${description.slice(0, 30)}...`, req);
 
       return res.json(parsed);
     } catch (error: any) {
-      console.error('Gemini Symptom Checker Error:', error);
-      return res.status(500).json({
-        error: 'AI analysis service encountered an error. Please book an in-person consultation.',
-        details: error?.message,
-      });
+      console.error('Gemini Symptom Checker Error:', error?.message || error);
+      // Graceful degradation: never return 500 so the bot always answers.
+      // Falls back to deterministic rule-based triage when the AI call fails.
+      return res.json(fallbackTriage());
     }
   });
 
@@ -1511,8 +1516,10 @@ Do not wrap in backticks or Markdown.
       .catch(() => false);
     if (distExists) {
       app.use(express.static(distPath));
-      app.get('*', (req: Request, res: Response) => {
-        res.sendFile(path.join(distPath, 'index.html'));
+      app.get('*', (req: Request, res: Response, next) => {
+        res.sendFile(path.join(distPath, 'index.html'), err => {
+          if (err) next(err);
+        });
       });
     }
   }

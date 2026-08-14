@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Calendar, ChevronDown, LayoutDashboard, LogIn, LogOut, Menu, User, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Locale, useI18n } from '../i18n';
@@ -24,6 +25,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [compressed, setCompressed] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const onScroll = () => setCompressed(window.scrollY > 24);
@@ -83,7 +85,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       >
         <div className="flex items-center justify-between gap-3">
           <button onClick={() => go('home')} className="flex items-center gap-2.5 rounded-full pr-2 text-left">
-            <img src="/smilab.png" alt="SmiLab" className="h-14 w-auto object-contain sm:h-16" />
+            <img src="/smilab.png" alt="SmiLab" className="h-16 w-auto object-contain sm:h-20" />
           </button>
 
           <nav className="hidden lg:flex items-center gap-1">
@@ -131,36 +133,75 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </div>
 
-          <button onClick={() => setMobileMenuOpen(v => !v)} className="md:hidden min-h-11 min-w-11 rounded-full bg-white/75 text-slate-800 grid place-items-center border border-white">
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          <motion.button
+            onClick={() => setMobileMenuOpen(v => !v)}
+            whileTap={reduceMotion ? undefined : { scale: 0.9 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+            className="md:hidden min-h-11 min-w-11 rounded-full bg-white/75 text-slate-800 grid place-items-center border border-white"
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileMenuOpen}
+          >
+            <motion.span
+              key={mobileMenuOpen ? 'close' : 'open'}
+              initial={{ rotate: -90, opacity: 0 }}
+              animate={{ rotate: 0, opacity: 1 }}
+              exit={{ rotate: 90, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 26 }}
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </motion.span>
+          </motion.button>
         </div>
       </div>
 
-      {mobileMenuOpen && (
-        <div className="pointer-events-auto mx-auto mt-2 max-w-6xl rounded-[28px] border border-white/75 bg-white/88 p-4 shadow-2xl backdrop-blur-2xl md:hidden">
-          <div className="grid gap-1">
-            {navItems.map(item => (
-              <button key={item.id} onClick={() => go(item.id)} className={navItemMobileClasses(item.id)}>
-                {item.label}
-              </button>
-            ))}
-          </div>
-          <div className="mt-4 grid gap-3 border-t border-slate-200 pt-4">
-            <LanguageSwitch compact />
-            <button onClick={onOpenBooking} className="min-h-12 rounded-2xl bg-blue-600 text-white text-sm font-bold">{t('nav.book')}</button>
-            {!isAuthenticated ? (
-              <button onClick={() => onOpenAuthModal('login')} className="min-h-12 rounded-2xl bg-slate-100 text-slate-900 text-sm font-bold">{t('nav.login')}</button>
-            ) : (
-              <>
-                {isPatient && <button onClick={() => go('account')} className="min-h-12 rounded-2xl bg-slate-100 text-slate-900 text-sm font-bold">{t('nav.account')}</button>}
-                {isAdminOrStaff && <button onClick={() => go('admin')} className="min-h-12 rounded-2xl bg-slate-950 text-white text-sm font-bold">{t('nav.dashboard')}</button>}
-                <button onClick={() => { logout(); setMobileMenuOpen(false); }} className="min-h-12 rounded-2xl bg-rose-50 text-rose-700 text-sm font-bold">{t('nav.logout')}</button>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <>
+            <motion.div
+              className="pointer-events-auto mx-auto mt-2 max-w-6xl rounded-[28px] apple-material-3 shadow-2xl md:hidden overflow-hidden"
+              initial={{ opacity: 0, y: -16, scale: 0.98, filter: 'blur(6px)' }}
+              animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, y: -10, scale: 0.98, filter: 'blur(6px)' }}
+              transition={reduceMotion ? { duration: 0.15 } : { type: 'spring', stiffness: 380, damping: 32, mass: 0.9 }}
+            >
+              <div className="p-4">
+                <div className="grid gap-1">
+                  {navItems.map((item, i) => (
+                    <motion.button
+                      key={item.id}
+                      onClick={() => go(item.id)}
+                      initial={reduceMotion ? false : { opacity: 0, x: -14 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: reduceMotion ? 0 : 0.05 + i * 0.045, type: 'spring', stiffness: 400, damping: 30 }}
+                      className={navItemMobileClasses(item.id)}
+                    >
+                      {item.label}
+                    </motion.button>
+                  ))}
+                </div>
+                <motion.div
+                  className="mt-4 grid gap-3 border-t border-slate-200/80 pt-4"
+                  initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: reduceMotion ? 0 : 0.35, type: 'spring', stiffness: 400, damping: 30 }}
+                >
+                  <LanguageSwitch compact />
+                  <button onClick={onOpenBooking} className="min-h-12 rounded-2xl bg-blue-600 text-white text-sm font-bold">{t('nav.book')}</button>
+                  {!isAuthenticated ? (
+                    <button onClick={() => onOpenAuthModal('login')} className="min-h-12 rounded-2xl bg-slate-100 text-slate-900 text-sm font-bold">{t('nav.login')}</button>
+                  ) : (
+                    <>
+                      {isPatient && <button onClick={() => go('account')} className="min-h-12 rounded-2xl bg-slate-100 text-slate-900 text-sm font-bold">{t('nav.account')}</button>}
+                      {isAdminOrStaff && <button onClick={() => go('admin')} className="min-h-12 rounded-2xl bg-slate-950 text-white text-sm font-bold">{t('nav.dashboard')}</button>}
+                      <button onClick={() => { logout(); setMobileMenuOpen(false); }} className="min-h-12 rounded-2xl bg-rose-50 text-rose-700 text-sm font-bold">{t('nav.logout')}</button>
+                    </>
+                  )}
+                </motion.div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </header>
   );
 };

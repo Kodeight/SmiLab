@@ -18,34 +18,37 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenBooking }) => {
   return (
     <div id="about-page" className="py-12 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
       
-      {/* Hero Banner */}
-      <div className="bg-slate-900 text-white rounded-3xl p-8 sm:p-12 lg:p-16 relative overflow-hidden border border-slate-800 shadow-2xl">
-        <div className="relative z-10 max-w-2xl space-y-4">
-          <span className="text-xs font-bold uppercase tracking-widest text-blue-400 block">
-            {t('about.eyebrow')}
-          </span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight font-sans">
-            {t('about.title')}
-          </h1>
-          <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-            {t('about.heroDesc')}
-          </p>
-          <button
-            onClick={onOpenBooking}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg transition-all"
-          >
-            <span>{t('about.cta')}</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
-
-        <div className="absolute right-0 top-0 bottom-0 w-1/2 opacity-30 hidden lg:block pointer-events-none">
+      {/* Hero Banner — Apple-style light material, layered depth */}
+      <div className="relative rounded-[32px] overflow-hidden bg-white border border-slate-200/70 shadow-[0_30px_60px_-20px_rgba(15,23,42,0.18),inset_0_1px_0_rgba(255,255,255,1)]">
+        <div className="absolute inset-0 z-0">
           <img
             src="/images/modern_dental_studio_1785945206585.jpg"
             alt={t('about.alt')}
             className="w-full h-full object-cover"
             referrerPolicy="no-referrer"
           />
+          <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 to-white/30" />
+        </div>
+
+        <div className="relative z-10 p-8 sm:p-12 lg:p-16 max-w-3xl">
+          <div className="space-y-5">
+            <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-blue-600 bg-blue-50/80 backdrop-blur-sm border border-blue-100/80 rounded-full px-3.5 py-1.5 w-fit">
+              {t('about.eyebrow')}
+            </span>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.05] font-display text-slate-950">
+              {t('about.title')}
+            </h1>
+            <p className="text-slate-600 text-base sm:text-lg leading-relaxed max-w-xl">
+              {t('about.heroDesc')}
+            </p>
+            <button
+              onClick={onOpenBooking}
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-slate-950 hover:bg-slate-800 text-white font-bold text-xs shadow-lg shadow-slate-950/15 transition-all group"
+            >
+              <span>{t('about.cta')}</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </button>
+          </div>
         </div>
       </div>
 
