@@ -2,7 +2,6 @@ import 'dotenv/config';
 import express, { Request, Response } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { GoogleGenAI } from '@google/genai';
 import crypto from 'crypto';
 
 import {
@@ -17,8 +16,17 @@ import {
 } from './src/data/mockData.js';
 import { Appointment, Doctor, DentalService, Patient, BlogPost, Testimonial, AuditLog, ClinicSettings } from './src/types';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// Resolve the current module path. `import.meta.url` is undefined when this
+// file is bundled to CommonJS (esbuild -> dist/server.cjs), so fall back to a
+// CJS-compatible source when available.
+let __filename: string;
+let __dirname: string;
+try {
+  __filename = fileURLToPath(import.meta.url);
+} catch {
+  __filename = typeof __filename === 'string' && __filename ? __filename : path.resolve('.');
+}
+__dirname = path.dirname(__filename);
 
 // ----------------------------------------------------
 // AUTHENTICATION & RBAC TYPES
@@ -533,11 +541,17 @@ async function createApp() {
   // ----------------------------------------------------
   // SERVER-SIDE GEMINI API INTEGRATION
   // ----------------------------------------------------
-  const getAiClient = () => {
+  const getAiClient = async () => {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return null;
     }
+    // Dynamic import keeps the heavy ESM SDK out of the Vercel function bundle
+    // (ncc cannot reliably inline @google/genai). The indirect module name keeps
+    // bundlers from inlining it; it is resolved lazily at runtime from
+    // node_modules, which Vercel installs alongside the function.
+    const genaiModuleName = '@google/genai';
+    const { GoogleGenAI } = await import(genaiModuleName);
     return new GoogleGenAI({
       apiKey,
       httpOptions: {
@@ -1082,7 +1096,7 @@ async function createApp() {
         return res.status(400).json({ error: 'Symptom description is required.' });
       }
 
-      const ai = getAiClient();
+      const ai = await getAiClient();
       if (!ai) {
         return res.json(fallbackTriage());
       }
@@ -1503,7 +1517,12 @@ Do not wrap in backticks or Markdown.
 
   // Serve static or Vite middleware
   if (process.env.NODE_ENV !== 'production') {
-    const { createServer: createViteServer } = await import('vite');
+    // Dynamic import must stay unresolvable at bundle time (e.g. Vercel's ncc
+    // builds api/index.ts) — otherwise the dev-only Vite server gets baked into
+    // the serverless function and the deployment 500s. The indirect string keeps
+    // bundlers from inlining it; it is only ever resolved in local dev.
+    const viteModuleName = 'vite';
+    const { createServer: createViteServer } = await import(viteModuleName);
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
