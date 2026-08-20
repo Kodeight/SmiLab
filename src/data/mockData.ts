@@ -1,4 +1,4 @@
-import { Doctor, DentalService, Appointment, Patient, BlogPost, Testimonial, AuditLog, ClinicSettings } from '../types';
+import type { Doctor, DentalService, Appointment, Patient, BlogPost, Testimonial, AuditLog, ClinicSettings } from '../types.js';
 
 export const initialDoctors: Doctor[] = [
   {

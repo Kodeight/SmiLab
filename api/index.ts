@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 import type { Express } from 'express';
-import { createApp } from '../server';
+import { createApp } from '../server.js';
 
 let appPromise: Promise<Express> | null = null;
 

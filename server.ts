@@ -13,7 +13,7 @@ import {
   initialAuditLogs,
   initialSettings,
 } from './src/data/mockData.js';
-import { Appointment, Doctor, DentalService, Patient, BlogPost, Testimonial, AuditLog, ClinicSettings } from './src/types';
+import type { Appointment, Doctor, DentalService, Patient, BlogPost, Testimonial, AuditLog, ClinicSettings } from './src/types.js';
 
 // ----------------------------------------------------
 // AUTHENTICATION & RBAC TYPES
