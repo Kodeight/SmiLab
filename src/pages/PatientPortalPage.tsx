@@ -194,7 +194,13 @@ export const PatientPortalPage: React.FC<PatientPortalPageProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ currentPassword, newPassword }),
       });
-      const data = await res.json();
+      const text = await res.text();
+      let data: any = {};
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = { error: t('portal.serverError') };
+      }
       if (res.ok) {
         setSecMsg(t('portal.passwordUpdated'));
         setCurrentPassword('');

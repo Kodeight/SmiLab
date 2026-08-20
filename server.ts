@@ -558,6 +558,8 @@ async function createApp() {
         headers: {
           'User-Agent': 'aistudio-build',
         },
+        // Safety net: never let the triage endpoint hang for too long.
+        timeout: 20000,
       },
     });
   };

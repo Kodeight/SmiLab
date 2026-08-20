@@ -39,6 +39,18 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// Parse a response body as JSON when possible. If the server returns an HTML
+// error page (e.g. a crashed function), fall back to a readable message instead
+// of throwing a misleading "Network error".
+const readJson = async (res: Response): Promise<any> => {
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { error: `Server error (${res.status}). Please try again shortly.` };
+  }
+};
+
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -71,7 +83,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
-      const data = await res.json();
+      const data = await readJson(res);
       if (!res.ok) {
         return { success: false, error: data.error || 'Invalid email or password.' };
       }
@@ -97,7 +109,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });
-      const data = await res.json();
+      const data = await readJson(res);
       if (!res.ok) {
         return { success: false, error: data.error || 'Registration failed.' };
       }
@@ -155,7 +167,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token, newPassword }),
       });
-      const data = await res.json();
+      const data = await readJson(res);
       if (!res.ok) {
         return { success: false, message: data.error || 'Failed to reset password.', error: data.error };
       }
@@ -172,7 +184,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token, password }),
       });
-      const data = await res.json();
+      const data = await readJson(res);
       if (!res.ok) {
         return { success: false, message: data.error || 'Activation failed.', error: data.error };
       }

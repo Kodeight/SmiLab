@@ -441,6 +441,7 @@ const dictionaries: Record<Locale, Dictionary> = {
     'portal.passwordUpdated': 'Password successfully updated!',
     'portal.passwordFailed': 'Failed to update password.',
     'portal.networkError': 'Network error.',
+    'portal.serverError': 'Server error. Please try again shortly.',
 
     // My Appointments page
     'appt.eyebrow': 'Patient Portal Schedule',
@@ -941,6 +942,7 @@ const dictionaries: Record<Locale, Dictionary> = {
     'portal.passwordUpdated': 'Mot de passe mis a jour avec succes !',
     'portal.passwordFailed': 'Echec de la mise a jour du mot de passe.',
     'portal.networkError': 'Erreur reseau.',
+    'portal.serverError': 'Erreur du serveur. Veuillez reessayer sous peu.',
 
     // My Appointments page
     'appt.eyebrow': 'Agenda du portail patient',

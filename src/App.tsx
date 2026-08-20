@@ -27,6 +27,11 @@ import { ContactPage } from './pages/ContactPage';
 import { PrivacyTermsPage } from './pages/PrivacyTermsPage';
 
 import { DentalService, Doctor, Testimonial, UserRole } from './types';
+import {
+  initialServices,
+  initialDoctors,
+  initialTestimonials,
+} from './data/mockData';
 import { Sparkles, Shield, Lock } from 'lucide-react';
 
 function AppContent() {
@@ -45,10 +50,11 @@ function AppContent() {
   const [bookingDoctorId, setBookingDoctorId] = useState<string | undefined>();
   const [bookingServiceId, setBookingServiceId] = useState<string | undefined>();
 
-  // Data loaded from server
-  const [services, setServices] = useState<DentalService[]>([]);
-  const [doctors, setDoctors] = useState<Doctor[]>([]);
-  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
+  // Data loaded from server (seeded with the same demo data the API serves so
+  // the homepage sections always have content even if a fetch fails)
+  const [services, setServices] = useState<DentalService[]>(initialServices);
+  const [doctors, setDoctors] = useState<Doctor[]>(initialDoctors);
+  const [testimonials, setTestimonials] = useState<Testimonial[]>(initialTestimonials);
   const [loadingData, setLoadingData] = useState(true);
 
   useEffect(() => {
@@ -67,9 +73,9 @@ function AppContent() {
       fetch('/api/testimonials').then(r => r.json()),
     ])
       .then(([srvs, docs, tstms]) => {
-        setServices(srvs);
-        setDoctors(docs);
-        setTestimonials(tstms);
+        if (Array.isArray(srvs)) setServices(srvs as DentalService[]);
+        if (Array.isArray(docs)) setDoctors(docs as Doctor[]);
+        if (Array.isArray(tstms)) setTestimonials(tstms as Testimonial[]);
       })
       .catch(err => console.error('Data fetch error:', err))
       .finally(() => setLoadingData(false));

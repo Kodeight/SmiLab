@@ -44,10 +44,16 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
       });
 
       if (!res.ok) {
-        throw new Error('Server request failed.');
+        throw new Error(res.status === 500 ? 'Server error. Please try again shortly.' : 'Server request failed.');
       }
 
-      const data = await res.json();
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error('Server error. Please try again shortly.');
+      }
       setResult(data);
     } catch (err: any) {
       setError(err?.message || 'Could not perform AI symptom triage. Please try again or book directly.');
