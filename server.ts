@@ -1,7 +1,6 @@
 import 'dotenv/config';
 import express, { Request, Response } from 'express';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import crypto from 'crypto';
 
 import {
@@ -15,18 +14,6 @@ import {
   initialSettings,
 } from './src/data/mockData.js';
 import { Appointment, Doctor, DentalService, Patient, BlogPost, Testimonial, AuditLog, ClinicSettings } from './src/types';
-
-// Resolve the current module path. `import.meta.url` is undefined when this
-// file is bundled to CommonJS (esbuild -> dist/server.cjs), so fall back to a
-// CJS-compatible source when available.
-let __filename: string;
-let __dirname: string;
-try {
-  __filename = fileURLToPath(import.meta.url);
-} catch {
-  __filename = typeof __filename === 'string' && __filename ? __filename : path.resolve('.');
-}
-__dirname = path.dirname(__filename);
 
 // ----------------------------------------------------
 // AUTHENTICATION & RBAC TYPES
