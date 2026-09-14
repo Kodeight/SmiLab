@@ -155,7 +155,7 @@ export const SectionHeading: React.FC<{
     </Reveal>
     {copy && (
       <Reveal delay={0.16}>
-        <p className={`mt-4 text-base leading-7 sm:text-lg ${dark ? 'text-white/70' : 'text-slate-600'}`}>
+        <p className={`mt-4 text-base leading-7 sm:text-lg ${dark ? 'text-white/70' : 'text-body'}`}>
           {copy}
         </p>
       </Reveal>

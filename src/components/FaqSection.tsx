@@ -57,7 +57,7 @@ export const FaqSection: React.FC = () => {
             </Reveal>
 
             <Reveal delay={0.1}>
-            <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-md">
+            <p className="text-body text-sm sm:text-base leading-relaxed max-w-md">
               {t('faq.description')}
             </p>
             </Reveal>

@@ -112,6 +112,25 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
     { target: 98, suffix: '%', label: t('hero.stat4'), icon: HeartPulse, tint: 'bg-violet-50 text-violet-600' },
   ];
 
+  // Headline split into staggered reveal lines:
+  // "Votre sourire." / "Parfaitement" / "planifié."
+  const title2Words = t('hero.title2').split(' ').filter(Boolean);
+  const headlineLines = [t('hero.title1')];
+  if (title2Words.length <= 1) headlineLines.push(t('hero.title2'));
+  else if (title2Words.length === 2) headlineLines.push(title2Words[0], title2Words[1]);
+  else headlineLines.push(title2Words.slice(0, -1).join(' '), title2Words[title2Words.length - 1]);
+
+  const lineReveal = {
+    hidden: prefersReducedMotion
+      ? { opacity: 0 }
+      : { opacity: 0, y: '110%', filter: 'blur(6px)' },
+    show: (i: number) => ({
+      opacity: 1,
+      y: '0%',
+      filter: 'blur(0px)',
+      transition: { type: 'spring' as const, stiffness: 210, damping: 27, delay: 0.1 + i * 0.12 },
+    }),
+  };
   // Cinematic sequence plays as the loader dissolves.
   const container = {
     hidden: {},
@@ -167,15 +186,23 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
         <div className="grid items-center gap-8 lg:grid-cols-12">
           {/* LEFT — headline column over clean light space */}
           <motion.div variants={container} initial="hidden" animate={on ? 'show' : 'hidden'} className="max-w-2xl lg:col-span-6">
-            <motion.h1
-              variants={fadeBlurUp}
-              className="mt-5 text-[clamp(2.6rem,5.2vw,4.9rem)] font-black leading-[1.02] tracking-[-0.04em] text-slate-950"
-            >
-              <span className="block">{t('hero.title1')}</span>
-              <span className="block text-blue-600">{t('hero.title2')}</span>
-            </motion.h1>
+            <h1 className="mt-5 text-[clamp(2.6rem,5.2vw,4.9rem)] font-black leading-[1.04] tracking-[-0.04em] text-slate-950">
+              {headlineLines.map((line, i) => (
+                <span key={i} className="block overflow-hidden pb-1">
+                  <motion.span
+                    className={`block ${i === 0 ? '' : 'text-blue-600'}`}
+                    variants={lineReveal}
+                    initial="hidden"
+                    animate={on ? 'show' : 'hidden'}
+                    custom={i}
+                  >
+                    {line}
+                  </motion.span>
+                </span>
+              ))}
+            </h1>
 
-            <motion.p variants={fadeBlurUp} className="mt-4 max-w-[540px] text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
+            <motion.p variants={fadeBlurUp} className="mt-4 max-w-[540px] text-base leading-7 text-body sm:text-lg sm:leading-8">
               {t('hero.copy')}
             </motion.p>
 
@@ -236,8 +263,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
 
             {/* Desktop widget: low-right over the cabinetry, gently floating */}
             <motion.div
-              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 32, scale: 0.96 }}
-              animate={on ? { opacity: 1, y: 0, scale: 1 } : {}}
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: 30, scale: 0.96 }}
+              animate={on ? { opacity: 1, x: 0, scale: 1 } : {}}
               transition={{ type: 'spring', stiffness: 220, damping: 26, delay: 0.7 }}
               className="mt-4 flex justify-start lg:mt-0 lg:justify-end lg:pt-24"
             >

@@ -56,7 +56,7 @@ export const WhyChooseSection: React.FC<{ onLearnMoreAbout: () => void }> = ({ o
             </h2>
           </Reveal>
           <Reveal delay={0.16}>
-            <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">{t('why.copy')}</p>
+            <p className="mt-5 max-w-xl text-base leading-7 text-body sm:text-lg sm:leading-8">{t('why.copy')}</p>
           </Reveal>
 
           <Stagger className="mt-7 border-t border-slate-200" gap={0.07}>

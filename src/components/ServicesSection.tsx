@@ -101,7 +101,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ services, onSe
                   >
                     <span className="mb-3 inline-block w-fit rounded-full bg-blue-50 px-3 py-1 text-xs font-black text-blue-700">{localized.category}</span>
                     <h3 className="text-3xl font-black tracking-[-0.03em] text-slate-950 md:text-4xl">{localized.title}</h3>
-                    <p className="mt-4 text-base leading-7 text-slate-600">{localized.fullDesc}</p>
+                    <p className="mt-4 text-base leading-7 text-body">{localized.fullDesc}</p>
                     <div className="mt-5 space-y-2.5">
                       {localized.benefits.slice(0, 3).map(benefit => (
                         <p key={benefit} className="flex items-center gap-3 text-sm font-semibold text-slate-700">

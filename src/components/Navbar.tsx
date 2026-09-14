@@ -86,10 +86,17 @@ export const Navbar: React.FC<NavbarProps> = ({
       transition={reduceMotion ? { duration: 0.2 } : { type: 'spring', stiffness: 220, damping: 28, delay: 0.15 }}
       className="fixed top-3 sm:top-5 left-0 right-0 z-50 px-3 pointer-events-none"
     >      <div
-        className={`pointer-events-auto mx-auto max-w-6xl rounded-full border border-white/70 bg-white/85 shadow-[0_18px_50px_rgba(15,23,42,.10)] backdrop-blur-[28px] saturate-150 transition-all duration-300 ${
-          compressed ? 'px-3 py-1 bg-white/90 scale-[.985]' : 'px-3 py-2'
+        className={`relative pointer-events-auto mx-auto max-w-6xl rounded-full border border-white/70 backdrop-blur-[28px] saturate-150 transition-all duration-300 ${
+          compressed ? 'px-3 py-1 bg-white/[0.82] scale-[.985]' : 'px-3 py-2 bg-white/70'
         }`}
+        style={{
+          boxShadow: compressed
+            ? 'inset 0 1px 0 rgba(255,255,255,0.7), 0 22px 55px rgba(15,23,42,0.14), 0 3px 10px rgba(15,23,42,0.08)'
+            : 'inset 0 1px 0 rgba(255,255,255,0.55), 0 18px 50px rgba(15,23,42,0.10), 0 2px 8px rgba(15,23,42,0.06)',
+        }}
       >
+        {/* liquid sheen — light catching the material, never a flat fill */}
+        <div className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-b from-white/45 via-white/5 to-transparent" aria-hidden="true" />
         <div className="flex items-center justify-between gap-3">
           <button onClick={() => go('home')} className="flex items-center gap-2.5 rounded-full pr-2 text-left">
             <img src="/smilab.png" alt="SmiLab" className="h-12 w-auto object-contain sm:h-14 -my-2" />

@@ -228,7 +228,7 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-white text-slate-900 font-sans flex flex-col selection:bg-blue-500 selection:text-white">
-      {!pageReady && <PageLoader onDone={() => setPageReady(true)} />}
+      {!pageReady && <PageLoader onDone={() => setPageReady(true)} dataReady={!loadingData} />}
       {/* Floating Navigation Bar */}
       <Navbar
         activeView={activeView}

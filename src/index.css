@@ -7,10 +7,20 @@
 
 @layer base {
   :root {
-    --color-bg: #f8fafc;
-    --color-primary: #2563eb;
+    /* Primitive */
+    --smilab-blue: #2563eb;
+    --smilab-bright: #4f8cff;
+    --smilab-navy: #0f172a;
+    --smilab-bg: #f8fafc;
+    --smilab-body: #42526b;
+    --smilab-muted: #5b6b82;
+    /* Semantic */
+    --color-bg: var(--smilab-bg);
+    --color-primary: var(--smilab-blue);
     --color-accent: #38bdf8;
-    --color-dark: #0f172a;
+    --color-dark: var(--smilab-navy);
+    --color-body: var(--smilab-body);
+    --color-heading: var(--smilab-navy);
   }
 
   html {
@@ -25,7 +35,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     background-color: var(--color-bg);
-    color: #1e293b;
+    color: var(--color-body);
     letter-spacing: -0.011em;
     overflow-x: hidden;
   }
@@ -48,6 +58,11 @@
 /* Utility: small text gets a slight positive tracking bump for legibility */
 .tracking-ui {
   letter-spacing: 0.03em;
+}
+
+/* Semantic body text — medium-contrast slate/navy, never washed-out gray */
+.text-body {
+  color: var(--color-body);
 }
 
 /* Apple Design System - Material System */
