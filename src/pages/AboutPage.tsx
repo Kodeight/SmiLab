@@ -22,7 +22,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenBooking }) => {
       <div className="relative rounded-[32px] overflow-hidden bg-white border border-slate-200/70 shadow-[0_30px_60px_-20px_rgba(15,23,42,0.18),inset_0_1px_0_rgba(255,255,255,1)]">
         <div className="absolute inset-0 z-0">
           <img
-            src="/images/modern_dental_studio_1785945206585.jpg"
+            src="/hero.webp"
             alt={t('about.alt')}
             className="w-full h-full object-cover"
             referrerPolicy="no-referrer"
