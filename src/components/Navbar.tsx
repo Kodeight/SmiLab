@@ -92,7 +92,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       >
         <div className="flex items-center justify-between gap-3">
           <button onClick={() => go('home')} className="flex items-center gap-2.5 rounded-full pr-2 text-left">
-            <img src="/smilab.png" alt="SmiLab" className="h-10 w-auto object-contain sm:h-11" />
+            <img src="/smilab.png" alt="SmiLab" className="h-12 w-auto object-contain sm:h-14 -my-2" />
           </button>
 
           <nav className="hidden lg:flex items-center gap-1">
