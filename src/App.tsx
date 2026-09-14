@@ -203,6 +203,7 @@ function AppContent() {
           onOpenBooking={() => handleOpenBooking()}
           onOpenAiAssistant={() => setIsAiOpen(true)}
           onOpenAuthModal={handleOpenAuthModal}
+          ready={pageReady}
         />
         <main className="flex-1 pt-12">
           <PatientPortalPage
@@ -235,6 +236,7 @@ function AppContent() {
         onOpenBooking={() => handleOpenBooking()}
         onOpenAiAssistant={() => setIsAiOpen(true)}
         onOpenAuthModal={handleOpenAuthModal}
+        ready={pageReady}
       />
 
       {/* Main Page View Router */}
@@ -248,6 +250,7 @@ function AppContent() {
               services={services}
               onOpenBooking={handleOpenBooking}
               onOpenAiAssistant={() => setIsAiOpen(true)}
+              active={pageReady}
             />
 
             <ServicesSection
