@@ -87,12 +87,12 @@ export const Navbar: React.FC<NavbarProps> = ({
       className="fixed top-3 sm:top-5 left-0 right-0 z-50 px-3 pointer-events-none"
     >      <div
         className={`pointer-events-auto mx-auto max-w-6xl rounded-full border border-white/70 bg-white/85 shadow-[0_18px_50px_rgba(15,23,42,.10)] backdrop-blur-[28px] saturate-150 transition-all duration-300 ${
-          compressed ? 'px-3 py-1 bg-white/90 scale-[.985]' : 'px-3 py-1.5'
+          compressed ? 'px-3 py-1 bg-white/90 scale-[.985]' : 'px-3 py-2'
         }`}
       >
         <div className="flex items-center justify-between gap-3">
           <button onClick={() => go('home')} className="flex items-center gap-2.5 rounded-full pr-2 text-left">
-            <img src="/smilab.png" alt="SmiLab" className="h-9 w-auto object-contain sm:h-10" />
+            <img src="/smilab.png" alt="SmiLab" className="h-10 w-auto object-contain sm:h-11" />
           </button>
 
           <nav className="hidden lg:flex items-center gap-1">
