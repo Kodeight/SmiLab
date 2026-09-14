@@ -221,7 +221,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
             </motion.div>
           </motion.div>
 
-          {/* RIGHT — kept clear for the woman; widget sits low, below her face */}
+          {/* RIGHT — studio interior; widget sits low, clear of the chair/monitor focal area */}
           <div className="lg:col-span-6">
             {/* Mobile inline image (order: after social proof, before widget) */}
             <motion.div
@@ -234,7 +234,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
               <div className="absolute inset-0 bg-gradient-to-t from-white/25 via-transparent to-transparent" aria-hidden="true" />
             </motion.div>
 
-            {/* Desktop widget: low-right, clear of her face, gently floating */}
+            {/* Desktop widget: low-right over the cabinetry, gently floating */}
             <motion.div
               initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 32, scale: 0.96 }}
               animate={on ? { opacity: 1, y: 0, scale: 1 } : {}}

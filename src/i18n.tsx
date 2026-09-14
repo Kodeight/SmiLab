@@ -26,7 +26,7 @@ const dictionaries: Record<Locale, Dictionary> = {
     'brand.tagline': 'Modern Dental Care.',
 
     // Hero
-    'hero.alt': 'SmiLab smiling patient with a healthy smile',
+    'hero.alt': 'Bright modern SmiLab dental studio with treatment chair',
     'hero.trust': 'Trusted by 2,000+ happy patients',
     'hero.title1': 'Your Smile.',
     'hero.title2': 'Perfectly Scheduled.',
@@ -560,7 +560,7 @@ const dictionaries: Record<Locale, Dictionary> = {
     'brand.tagline': 'Soins dentaires modernes.',
 
     // Hero
-    'hero.alt': 'Patiente SmiLab souriante avec un sourire sain',
+    'hero.alt': 'Studio dentaire SmiLab moderne et lumineux avec fauteuil de soin',
     'hero.trust': 'Plus de 2 000 patients satisfaits',
     'hero.title1': 'Votre sourire.',
     'hero.title2': 'Parfaitement planifié.',
