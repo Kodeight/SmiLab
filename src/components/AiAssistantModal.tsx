@@ -19,8 +19,9 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
   const [painLevel, setPainLevel] = useState<number>(3);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AiSymptomResult | null>(null);
+  const [notice, setNotice] = useState<{ kind: 'refusal' | 'info'; text: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   if (!isOpen) return null;
 
@@ -31,6 +32,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
     setLoading(true);
     setError(null);
     setResult(null);
+    setNotice(null);
 
     try {
       const res = await fetch('/api/ai/symptom-checker', {
@@ -40,6 +42,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
           description: symptomText,
           duration,
           painLevel,
+          lang: locale,
         }),
       });
 
@@ -54,7 +57,17 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
       } catch {
         throw new Error('Server error. Please try again shortly.');
       }
-      setResult(data);
+      // Server-side domain guard verdicts: refusal / redirect / clarification
+      // carry ZERO clinical fields and are rendered as-is, never triaged.
+      if (data.refusal) {
+        setNotice({ kind: 'refusal', text: data.refusal });
+      } else if (data.redirect) {
+        setNotice({ kind: 'info', text: data.redirect });
+      } else if (data.question) {
+        setNotice({ kind: 'info', text: data.question });
+      } else {
+        setResult(data);
+      }
     } catch (err: any) {
       setError(err?.message || 'Could not perform AI symptom triage. Please try again or book directly.');
     } finally {
@@ -96,7 +109,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
           </div>
         </div>
 
-        {!result ? (
+        {!result && !notice ? (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
@@ -169,7 +182,22 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
               )}
             </button>
           </form>
-        ) : (
+        ) : notice ? (
+          <div className="space-y-4 animate-in fade-in">
+            <div className={`p-4 rounded-2xl border text-xs sm:text-sm leading-relaxed ${notice.kind === 'refusal' ? 'bg-slate-50 border-slate-200 text-slate-700' : 'bg-blue-50/70 border-blue-100 text-blue-900'}`}>
+              <p>{notice.text}</p>
+            </div>
+            <button
+              onClick={() => {
+                setNotice(null);
+                setSymptomText('');
+              }}
+              className="px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"
+            >
+              Start Over
+            </button>
+          </div>
+        ) : result ? (
           <div className="space-y-5 animate-in fade-in max-h-[52vh] overflow-y-auto pr-1">
             
             {/* Urgency Pill */}
@@ -247,7 +275,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
             </div>
 
           </div>
-        )}
+        ) : null}
 
       </div>
     </div>

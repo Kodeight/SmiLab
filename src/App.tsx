@@ -11,6 +11,7 @@ import { BeforeAfterSection } from './components/BeforeAfterSection';
 import { TestimonialsSection } from './components/TestimonialsSection';
 import { FaqSection } from './components/FaqSection';
 import { ContactBannerSection } from './components/ContactBannerSection';
+import { BlogPreviewSection } from './components/BlogPreviewSection';
 import { Footer } from './components/Footer';
 
 import { AppointmentModal } from './components/AppointmentModal';
@@ -249,10 +250,6 @@ function AppContent() {
               onOpenAiAssistant={() => setIsAiOpen(true)}
             />
 
-            <WhyChooseSection
-              onLearnMoreAbout={() => setActiveView('about')}
-            />
-
             <ServicesSection
               services={services}
               onSelectService={srv => handleOpenBooking(undefined, srv.id)}
@@ -260,6 +257,9 @@ function AppContent() {
               onBookService={srvId => handleOpenBooking(undefined, srvId)}
             />
 
+            <WhyChooseSection
+              onLearnMoreAbout={() => setActiveView('about')}
+            />
             <DoctorsSection
               doctors={doctors}
               onBookDoctor={docId => handleOpenBooking(docId, undefined)}
@@ -272,11 +272,13 @@ function AppContent() {
 
             <TestimonialsSection testimonials={testimonials} />
 
-            <FaqSection />
-
             <ContactBannerSection
               onBookAppointment={() => handleOpenBooking()}
             />
+
+            <BlogPreviewSection onViewAll={() => navigateTo('blog')} />
+
+            <FaqSection />
           </>
         )}
 

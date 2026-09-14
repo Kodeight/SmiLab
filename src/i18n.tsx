@@ -55,19 +55,23 @@ const dictionaries: Record<Locale, Dictionary> = {
 
     // Why SmiLab
     'why.eyebrow': 'WHY SMILAB',
-    'why.title': 'Care that goes\nbeyond dentistry.',
+    'why.title': 'A Different\nDental Experience.',
     'why.copy': 'A calmer dental studio built around precise treatment, gentle communication, and a scheduling experience that respects your day.',
     'why.b1': 'Advanced Technology',
     'why.b1c': 'Digital imaging and guided treatment planning make each visit more predictable.',
-    'why.b2': 'Gentle & Painless',
+    'why.b2': 'Gentle & Painless Treatments',
     'why.b2c': 'Low-anxiety care, clear explanations, and comfort-first clinical routines.',
-    'why.b3': 'Personalized Care',
-    'why.b3c': 'Plans shaped around your goals, health history, timing, and budget.',
+    'why.b3': 'Experienced & Caring Team',
+    'why.b3c': 'Ivy-league trained clinicians who listen first and treat second.',
+    'why.b4': 'Modern & Relaxing Clinic',
+    'why.b4c': 'Noise-calmed lounges, natural light, and entertainment while you wait.',
+    'why.b5': 'Flexible Online Booking',
+    'why.b5c': 'Real-time slots, instant confirmation, and free rescheduling up to 24h ahead.',
     'why.learnMore': 'Learn more about us',
 
     // Services
     'services.eyebrow': 'SERVICES',
-    'services.title': 'Select the care you need.',
+    'services.title': 'Complete Care\nfor Every Smile.',
     'services.viewAll': 'View all services',
     'services.book': 'Book this service',
     'services.details': 'Full service details',
@@ -148,7 +152,7 @@ const dictionaries: Record<Locale, Dictionary> = {
 
     // Doctors
     'doctors.eyebrow': 'DOCTORS',
-    'doctors.title': 'Specialists with a softer touch.',
+    'doctors.title': 'Experts Who\nCare About You.',
     'doctors.viewAll': 'View all doctors',
     'doctors.book': 'Book with doctor',
     'doctors.experience': 'years experience',
@@ -156,7 +160,7 @@ const dictionaries: Record<Locale, Dictionary> = {
 
     // Experience
     'experience.eyebrow': 'SMILAB EXPERIENCE',
-    'experience.title': 'A visit that keeps moving.',
+    'experience.title': 'A Seamless Experience',
     'experience.1': 'Book',
     'experience.1c': 'Choose the service, doctor, date, and time.',
     'experience.2': 'Visit',
@@ -202,19 +206,14 @@ const dictionaries: Record<Locale, Dictionary> = {
     'faq.5.a': 'Yes, you can modify or reschedule your booking up to 24 hours in advance through your patient portal link.',
 
     // CTA
-    'cta.title': 'Ready for a Healthier Smile?',
+    'cta.title': 'Ready for a Healthier,\nBrighter Smile?',
     'cta.book': 'Book Appointment',
     'cta.location': 'SmiLab Main Studio Suite 400',
     'cta.address': '123 Smile Street, New York, NY 10001',
     'cta.phone': '+1 (212) 555-1234',
     'cta.hours': 'Mon-Fri 8AM-7PM, Sat 9AM-5PM',
 
-    // Footer
-    'footer.nav': 'Navigation',
-    'footer.services': 'Services',
-    'footer.contact': 'Contact',
-    'footer.legal': 'Legal',
-    'footer.social': 'Social',
+    // Footer (continued)
     'footer.copyright': 'SmiLab Dental Clinic. All rights reserved.',
     'footer.privacy': 'Privacy Policy',
     'footer.terms': 'Terms of Service',
@@ -355,6 +354,22 @@ const dictionaries: Record<Locale, Dictionary> = {
     'blog.readMore': 'Read more',
     'blog.backToList': 'Back to all articles',
     'blog.minRead': 'min read',
+    'blogPreview.eyebrow': 'SMILAB JOURNAL',
+    'blogPreview.title': 'Tips, News &\nDental Insights.',
+    'blogPreview.viewAll': 'View all articles',
+
+    // Footer
+    'footer.nav': 'Navigation',
+    'footer.services': 'Services',
+    'footer.contact': 'Contact',
+    'footer.legal': 'Legal',
+    'footer.social': 'Social',
+    'footer.newsletter': 'Stay in the loop',
+    'footer.newsletterCopy': 'Monthly oral-health tips. No spam, ever.',
+    'footer.emailPh': 'Your email address',
+    'footer.subscribe': 'Subscribe',
+    'footer.subscribed': 'Thanks — you are on the list.',
+    'footer.cookies': 'Cookies',
 
     // About
     'about.subtitle': 'Premium dental care designed around you.',
@@ -574,19 +589,23 @@ const dictionaries: Record<Locale, Dictionary> = {
 
     // Why SmiLab
     'why.eyebrow': 'POURQUOI SMILAB',
-    'why.title': 'Des soins qui vont\nau-dela de la dentisterie.',
+    'why.title': 'Une expérience\ndentaire différente.',
     'why.copy': 'Un studio dentaire plus calme, concu pour des traitements precis, une communication douce et une prise de rendez-vous respectueuse de votre journee.',
     'why.b1': 'Technologie avancee',
     'why.b1c': 'Imagerie digitale et plans guides rendent chaque visite plus previsible.',
-    'why.b2': 'Doux et indolore',
+    'why.b2': 'Soins doux et indolores',
     'why.b2c': 'Soins rassurants, explications claires et routines centrees sur le confort.',
-    'why.b3': 'Soins personnalises',
-    'why.b3c': 'Des plans adaptes a vos objectifs, votre sante, votre calendrier et votre budget.',
+    'why.b3': 'Équipe expérimentée et bienveillante',
+    'why.b3c': 'Des cliniciens de haut niveau qui écoutent avant de soigner.',
+    'why.b4': 'Clinique moderne et apaisante',
+    'why.b4c': 'Salons calmes, lumière naturelle et divertissement pendant l’attente.',
+    'why.b5': 'Réservation en ligne flexible',
+    'why.b5c': 'Créneaux en temps réel, confirmation instantanée et report gratuit jusqu’à 24h avant.',
     'why.learnMore': 'En savoir plus sur nous',
 
     // Services
     'services.eyebrow': 'SERVICES',
-    'services.title': 'Choisissez le soin adapte.',
+    'services.title': 'Des soins complets\npour chaque sourire.',
     'services.viewAll': 'Voir tous les services',
     'services.book': 'Reserver ce service',
     'services.details': 'Details du service',
@@ -667,7 +686,7 @@ const dictionaries: Record<Locale, Dictionary> = {
 
     // Doctors
     'doctors.eyebrow': 'MEDECINS',
-    'doctors.title': 'Des specialistes au toucher plus doux.',
+    'doctors.title': 'Des experts\nà votre écoute.',
     'doctors.viewAll': 'Voir tous les medecins',
     'doctors.book': 'Reserver avec ce medecin',
     'doctors.experience': 'ans d experience',
@@ -675,7 +694,7 @@ const dictionaries: Record<Locale, Dictionary> = {
 
     // Experience
     'experience.eyebrow': 'EXPERIENCE SMILAB',
-    'experience.title': 'Une visite fluide.',
+    'experience.title': 'Une expérience fluide',
     'experience.1': 'Reserver',
     'experience.1c': 'Choisissez le service, le medecin, la date et l heure.',
     'experience.2': 'Venir',
@@ -721,19 +740,14 @@ const dictionaries: Record<Locale, Dictionary> = {
     'faq.5.a': 'Oui, vous pouvez modifier ou reporter votre reservation jusqu\'a 24 heures a l\'avance via votre espace patient.',
 
     // CTA
-    'cta.title': 'Pret pour un sourire plus sain ?',
+    'cta.title': 'Prêt pour un sourire\nplus sain et éclatant ?',
     'cta.book': 'Prendre rendez-vous',
     'cta.location': 'SmiLab Studio Principal Suite 400',
     'cta.address': '123 Smile Street, New York, NY 10001',
     'cta.phone': '+1 (212) 555-1234',
     'cta.hours': 'Lun-Ven 8H-19H, Sam 9H-17H',
 
-    // Footer
-    'footer.nav': 'Navigation',
-    'footer.services': 'Services',
-    'footer.contact': 'Contact',
-    'footer.legal': 'Legal',
-    'footer.social': 'Social',
+    // Footer (continued)
     'footer.copyright': 'SmiLab Dental Clinic. Tous droits reserves.',
     'footer.privacy': 'Politique de confidentialite',
     'footer.terms': 'Conditions d\'utilisation',
@@ -875,6 +889,22 @@ const dictionaries: Record<Locale, Dictionary> = {
     'blog.readMore': 'Lire la suite',
     'blog.backToList': 'Retour a tous les articles',
     'blog.minRead': 'min de lecture',
+    'blogPreview.eyebrow': 'JOURNAL SMILAB',
+    'blogPreview.title': 'Conseils, actus &\ninsights dentaires.',
+    'blogPreview.viewAll': 'Voir tous les articles',
+
+    // Footer
+    'footer.nav': 'Navigation',
+    'footer.services': 'Services',
+    'footer.contact': 'Contact',
+    'footer.legal': 'Legal',
+    'footer.social': 'Social',
+    'footer.newsletter': 'Restez informé',
+    'footer.newsletterCopy': 'Conseils mensuels de santé bucco-dentaire. Zéro spam.',
+    'footer.emailPh': 'Votre adresse email',
+    'footer.subscribe': 'S’inscrire',
+    'footer.subscribed': 'Merci — vous êtes inscrit.',
+    'footer.cookies': 'Cookies',
 
     // About
     'about.subtitle': 'Des soins dentaires premium concus pour vous.',

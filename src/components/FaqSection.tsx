@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { ChevronDown, Search, HelpCircle } from 'lucide-react';
 import { useI18n } from '../i18n';
+import { Reveal, Stagger, StaggerItem } from './motion';
 
 export const FaqSection: React.FC = () => {
   const { t } = useI18n();
@@ -35,14 +37,15 @@ export const FaqSection: React.FC = () => {
   );
 
   return (
-    <section id="faq-section" className="py-16 md:py-24 bg-white relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="faq-section" className="bg-white relative py-14 md:py-20">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Editorial Split Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           
           {/* Left Heading Column */}
           <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-28">
+            <Reveal>
             <div>
               <span className="text-xs font-bold uppercase tracking-widest text-blue-600 block mb-2">
                 {t('faq.eyebrow')}
@@ -51,10 +54,13 @@ export const FaqSection: React.FC = () => {
                 {t('faq.title')}
               </h2>
             </div>
+            </Reveal>
 
+            <Reveal delay={0.1}>
             <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-md">
               {t('faq.description')}
             </p>
+            </Reveal>
 
             {/* Search Input */}
             <div className="relative max-w-md">
@@ -75,13 +81,13 @@ export const FaqSection: React.FC = () => {
           </div>
 
           {/* Right Accordion Column */}
-          <div className="lg:col-span-7 space-y-3">
+          <Stagger className="lg:col-span-7 space-y-3" gap={0.06}>
             {filteredFaqs.map((faq, idx) => {
               const isOpen = openIndex === idx;
               return (
+                <StaggerItem key={idx}>
                 <div
-                  key={idx}
-                  className={`border rounded-2xl transition-all duration-200 overflow-hidden ${
+                  className={`border rounded-2xl transition-colors overflow-hidden ${
                     isOpen
                       ? 'bg-slate-50/80 border-blue-200 shadow-xs'
                       : 'bg-white border-slate-200/80 hover:border-slate-300'
@@ -90,22 +96,38 @@ export const FaqSection: React.FC = () => {
                   <button
                     onClick={() => setOpenIndex(isOpen ? null : idx)}
                     className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-bold text-slate-900 text-sm sm:text-base hover:text-blue-600 transition-colors"
+                    aria-expanded={isOpen}
                   >
                     <span>{faq.q}</span>
-                    <div className={`p-1 rounded-full transition-transform duration-300 ${isOpen ? 'bg-blue-100 text-blue-600 rotate-180' : 'text-slate-400'}`}>
+                    <motion.div
+                      animate={{ rotate: isOpen ? 180 : 0 }}
+                      transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+                      className={`p-1 rounded-full shrink-0 ${isOpen ? 'bg-blue-100 text-blue-600' : 'text-slate-400'}`}
+                    >
                       <ChevronDown className="w-4 h-4" />
-                    </div>
+                    </motion.div>
                   </button>
 
-                  {isOpen && (
-                    <div className="px-6 pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-200/60 pt-3 animate-in fade-in">
-                      {faq.a}
-                    </div>
-                  )}
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="px-6 pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-200/60 pt-3">
+                          {faq.a}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
+                </StaggerItem>
               );
             })}
-          </div>
+          </Stagger>
 
         </div>
 

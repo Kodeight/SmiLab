@@ -2,6 +2,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Sparkles, ArrowLeftRight } from 'lucide-react';
 import { useI18n } from '../i18n';
+import { SectionHeading } from './motion';
 
 // SINGLE SOURCE OF TRUTH — the same patient, angle, crop, lighting.
 // The "before" look is produced from this exact image with a LOCALIZED
@@ -50,30 +51,16 @@ export const BeforeAfterSection: React.FC = () => {
   };
 
   return (
-    <section id="smile-transformations-section" className="relative bg-slate-50/50 py-16 md:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ type: 'spring', stiffness: 240, damping: 28 }}
-          className="mx-auto mb-12 max-w-2xl text-center"
-        >
-          <span className="mb-2 block text-xs font-bold uppercase tracking-widest text-blue-600">
-            {t('before.eyebrow')}
-          </span>
-          <h2 className="mb-3 font-sans text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-            {t('before.title')}
-          </h2>
-          <p className="text-sm text-slate-600 sm:text-base">{t('before.copy')}</p>
-        </motion.div>
+    <section id="smile-transformations-section" className="relative bg-slate-50/50 py-14 md:py-20">
+      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+        <SectionHeading eyebrow={t('before.eyebrow')} title={t('before.title')} copy={t('before.copy')} align="center" />
 
         <motion.div
           initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 32, filter: 'blur(8px)' }}
           whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           viewport={{ once: true, margin: '-80px' }}
           transition={{ type: 'spring', stiffness: 220, damping: 28 }}
-          className="mx-auto max-w-4xl space-y-6 rounded-[32px] border border-slate-200/80 bg-white p-5 shadow-xl shadow-slate-900/5 sm:p-8"
+          className="mx-auto mt-10 max-w-4xl space-y-6 rounded-[32px] border border-slate-200/80 bg-white p-5 shadow-xl shadow-slate-900/5 sm:p-8"
         >
           <div className="flex items-center justify-between px-2">
             <div>
@@ -151,11 +138,16 @@ export const BeforeAfterSection: React.FC = () => {
               </div>
             </div>
 
-            {/* Divider + draggable handle (44px touch target) */}
+            {/* Divider + draggable handle (44px touch target, springy feedback) */}
             <div className="pointer-events-none absolute bottom-0 top-0 z-20 w-0.5 bg-white shadow-2xl" style={{ left: `${sliderPosition}%` }}>
-              <div className="absolute top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-blue-600 bg-white text-blue-600 shadow-2xl">
+              <motion.div
+                animate={isDragging ? { scale: 1.18 } : { scale: 1 }}
+                whileHover={reduceMotion ? undefined : { scale: 1.1 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 22 }}
+                className="absolute top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-blue-600 bg-white text-blue-600 shadow-2xl"
+              >
                 <ArrowLeftRight className="h-4 w-4" />
-              </div>
+              </motion.div>
             </div>
           </div>
 

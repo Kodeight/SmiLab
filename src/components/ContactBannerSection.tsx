@@ -1,6 +1,8 @@
 import React from 'react';
-import { ArrowRight, MapPin, Phone, Mail, Clock } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { ArrowRight, MapPin, Phone, Clock, Sparkles } from 'lucide-react';
 import { useI18n } from '../i18n';
+import { Reveal, Stagger, StaggerItem } from './motion';
 
 interface ContactBannerSectionProps {
   onBookAppointment: () => void;
@@ -8,98 +10,84 @@ interface ContactBannerSectionProps {
 
 export const ContactBannerSection: React.FC<ContactBannerSectionProps> = ({ onBookAppointment }) => {
   const { t } = useI18n();
+  const reduce = useReducedMotion();
 
   return (
-    <section id="contact-banner-section" className="py-16 md:py-24 bg-white relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Banner Container */}
-        <div className="relative rounded-[28px] overflow-hidden apple-material-dark text-white p-6 sm:p-10 lg:p-12 shadow-2xl">
-          
-          {/* Background image blur overlay */}
-          <div className="absolute inset-0 z-0 opacity-20 pointer-events-none">
-            <img
-              src="/images/modern_dental_studio_1785945206585.jpg"
-              alt="Studio background"
-              className="w-full h-full object-cover"
-              referrerPolicy="no-referrer"
-            />
-          </div>
-
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            
-            {/* Left Headline Column */}
-            <div className="lg:col-span-5 space-y-4">
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight font-sans text-white">
-                {t('cta.title')}
-              </h2>
-              <button
-                id="banner-book-cta"
-                onClick={onBookAppointment}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-slate-100 text-blue-700 font-bold text-xs shadow-lg transition-all group"
-              >
-                <span>{t('cta.book')}</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </button>
-            </div>
-
-            {/* Middle Clinic Info Card */}
-            <div className="lg:col-span-4 bg-white/10 backdrop-blur-xl border border-white/15 rounded-2xl p-5 space-y-3.5 text-xs text-slate-200">
-              <h4 className="font-bold text-sm text-white border-b border-white/10 pb-2">
-                {t('cta.location')}
-              </h4>
-              <div className="flex items-start gap-3">
-                <MapPin className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
-                <span>{t('cta.address')}</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <Phone className="w-4 h-4 text-blue-400 shrink-0" />
-                <a href="tel:+12125551234" className="hover:text-white transition-colors">
-                  {t('cta.phone')}
-                </a>
-              </div>
-              <div className="flex items-center gap-3">
-                <Clock className="w-4 h-4 text-blue-400 shrink-0" />
-                <span>{t('cta.hours')}</span>
-              </div>
-            </div>
-
-            {/* Right Mini Map Preview */}
-            <div className="lg:col-span-3">
-              <div className="rounded-2xl overflow-hidden border border-white/10 shadow-lg aspect-square relative flex flex-col items-center justify-center p-4 text-center">
-                {/* Blurred background image */}
-                <div className="absolute inset-0 z-0">
-                  <img
-                    src="/images/modern_dental_studio_1785945206585.jpg"
-                    alt=""
-                    className="w-full h-full object-cover scale-110 blur-md"
-                    referrerPolicy="no-referrer"
-                  />
-                  <div className="absolute inset-0 bg-blue-950/50" />
-                </div>
-                <div className="relative z-10 flex flex-col items-center">
-                  <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-lg mb-2 animate-bounce">
-                    <MapPin className="w-5 h-5" />
-                  </div>
-                  <span className="font-bold text-xs text-white">Manhattan Clinic</span>
-                  <span className="text-[11px] text-slate-300">Valet Parking Available</span>
-                  <a
-                    href="https://maps.google.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-3 px-3 py-1 rounded-full bg-white/10 hover:bg-white/25 backdrop-blur-xl border border-white/25 text-[10px] font-semibold text-white shadow-lg shadow-black/10 transition-all hover:scale-105"
-                  >
-                    Get Directions
-                  </a>
-                </div>
-              </div>
-            </div>
-
-          </div>
-
+    <section id="contact-banner-section" className="relative bg-white px-4 py-14 sm:px-6 md:py-20 lg:px-8">
+      <motion.div
+        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 44, scale: 0.98, filter: 'blur(10px)' }}
+        whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+        viewport={{ once: true, margin: '-80px' }}
+        transition={{ type: 'spring', stiffness: 200, damping: 26 }}
+        className="relative mx-auto max-w-[1320px] overflow-hidden rounded-[32px] bg-gradient-to-br from-[#0B2A6B] via-[#1D4ED8] to-[#0EA5E9] p-6 shadow-[0_48px_96px_-32px_rgba(29,78,216,0.55)] sm:p-10 lg:p-14"
+      >
+        {/* glow + depth */}
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-sky-300/25 blur-3xl" />
+          <div className="absolute -bottom-32 -right-16 h-[420px] w-[420px] rounded-full bg-blue-300/20 blur-3xl" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.14),transparent_55%)]" />
         </div>
 
-      </div>
+        <div className="relative grid items-center gap-10 lg:grid-cols-12">
+          {/* Headline + CTA */}
+          <div className="lg:col-span-5">
+            <Reveal>
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.18em] text-white/90 backdrop-blur">
+                <Sparkles className="h-3.5 w-3.5" />
+                SmiLab
+              </span>
+            </Reveal>
+            <Reveal delay={0.08}>
+              <h2 className="mt-5 whitespace-pre-line text-[clamp(2.1rem,4.2vw,3.9rem)] font-black leading-[1.02] tracking-[-0.03em] text-white">
+                {t('cta.title')}
+              </h2>
+            </Reveal>
+            <Reveal delay={0.16}>
+              <motion.button
+                onClick={onBookAppointment}
+                whileHover={reduce ? undefined : { scale: 1.03 }}
+                whileTap={reduce ? undefined : { scale: 0.97 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 24 }}
+                className="mt-7 inline-flex min-h-13 items-center gap-2 rounded-full bg-white px-8 py-4 text-sm font-black text-blue-700 shadow-2xl shadow-blue-950/30"
+              >
+                {t('cta.book')}
+                <ArrowRight className="h-4 w-4" />
+              </motion.button>
+            </Reveal>
+          </div>
+
+          {/* Large dental visual */}
+          <motion.div
+            initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94, filter: 'blur(12px)' }}
+            whileInView={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+            className="relative overflow-hidden rounded-[24px] shadow-2xl lg:col-span-4"
+          >
+            <img src="/images/hero_smiling_woman_1785945190226.jpg" alt={t('cta.location')} loading="lazy" className="h-64 w-full object-cover object-top sm:h-72 lg:h-80" />
+            <div className="absolute inset-0 bg-gradient-to-t from-blue-950/50 via-transparent to-transparent" aria-hidden="true" />
+          </motion.div>
+
+          {/* Glass info card */}
+          <Stagger className="rounded-[24px] border border-white/20 bg-white/10 p-5 backdrop-blur-xl lg:col-span-3" gap={0.08}>
+            <StaggerItem>
+              <h4 className="border-b border-white/15 pb-2 text-sm font-bold text-white">{t('cta.location')}</h4>
+            </StaggerItem>
+            {[
+              { Icon: MapPin, text: t('cta.address') },
+              { Icon: Phone, text: t('cta.phone') },
+              { Icon: Clock, text: t('cta.hours') },
+            ].map(({ Icon, text }) => (
+              <StaggerItem key={text}>
+                <div className="flex items-start gap-3 pt-3 text-xs leading-5 text-white/85">
+                  <Icon className="mt-0.5 h-4 w-4 shrink-0 text-sky-200" />
+                  <span>{text}</span>
+                </div>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </div>
+      </motion.div>
     </section>
   );
 };

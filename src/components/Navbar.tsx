@@ -77,8 +77,12 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="fixed top-3 sm:top-5 left-0 right-0 z-50 px-3 pointer-events-none">
-      <div
+    <motion.header
+      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -18, filter: 'blur(8px)' }}
+      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      transition={reduceMotion ? { duration: 0.2 } : { type: 'spring', stiffness: 220, damping: 28, delay: 1.45 }}
+      className="fixed top-3 sm:top-5 left-0 right-0 z-50 px-3 pointer-events-none"
+    >      <div
         className={`pointer-events-auto mx-auto max-w-6xl rounded-full border border-white/70 bg-white/70 shadow-[0_18px_50px_rgba(15,23,42,.10)] backdrop-blur-2xl transition-all duration-300 ${
           compressed ? 'px-3 py-2 bg-white/86 scale-[.985]' : 'px-4 py-3'
         }`}
@@ -202,6 +206,6 @@ export const Navbar: React.FC<NavbarProps> = ({
           </>
         )}
       </AnimatePresence>
-    </header>
+    </motion.header>
   );
 };
