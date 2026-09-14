@@ -143,7 +143,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
           />
         </motion.div>
         {/* Directional readability gradient: solid white LEFT, soft CENTER, clear RIGHT */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#F8FAFC] via-[#F8FAFC]/22 via-22% to-transparent" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#F8FAFC_0%,rgba(248,250,252,0.45)_22%,rgba(248,250,252,0)_50%,rgba(248,250,252,0)_100%)]" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#F8FAFC]/50 via-transparent to-transparent" />
         {!prefersReducedMotion && (
           <div
