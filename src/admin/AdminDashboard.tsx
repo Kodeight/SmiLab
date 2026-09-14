@@ -49,6 +49,8 @@ import {
   CartesianGrid,
 } from 'recharts';
 import { UserRole, Appointment, Patient, Doctor, AuditLog, ClinicSettings, BlogPost } from '../types';
+import { AdminAiAssistant } from './AdminAiAssistant';
+import { useI18n } from '../i18n';
 
 interface SystemAccount {
   id: string;
@@ -72,7 +74,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onRoleChange,
   onBackToClinic,
 }) => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'appointments' | 'calendar' | 'patients' | 'doctors' | 'blogs' | 'audit' | 'settings' | 'staff'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'ai' | 'appointments' | 'calendar' | 'patients' | 'doctors' | 'blogs' | 'audit' | 'settings' | 'staff'>('overview');
+  const { t } = useI18n();
 
   // Dashboard Data State
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -445,6 +448,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </button>
 
             <button
+              onClick={() => setActiveTab('ai')}
+              className={`w-full text-left px-3.5 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2.5 transition-all ${
+                activeTab === 'ai' ? 'bg-blue-600 text-white shadow-md' : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>{t('dashboard.aiAssistant')}</span>
+            </button>
+
+            <button
               onClick={() => setActiveTab('appointments')}
               className={`w-full text-left px-3.5 py-2.5 rounded-2xl text-xs font-bold flex items-center justify-between transition-all ${
                 activeTab === 'appointments' ? 'bg-blue-600 text-white shadow-md' : 'text-slate-600 hover:bg-slate-100'
@@ -633,6 +646,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             </div>
           )}
+
+          {/* TAB: AI OPERATIONS ASSISTANT (domain-guarded, staff only) */}
+          {activeTab === 'ai' && <AdminAiAssistant />}
 
           {/* TAB: STAFF & ACCOUNTS MANAGEMENT */}
           {activeTab === 'staff' && (

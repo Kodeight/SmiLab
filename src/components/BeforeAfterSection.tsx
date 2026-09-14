@@ -1,21 +1,28 @@
-import React, { useState, useRef } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Sparkles, ArrowLeftRight } from 'lucide-react';
+import { useI18n } from '../i18n';
+
+// SINGLE SOURCE OF TRUTH — the same patient, angle, crop, lighting.
+// The "before" look is produced from this exact image with a LOCALIZED
+// teeth-region tint only (feathered mask over the teeth band). Gums, lips
+// and lighting outside the mask are pixel-identical to "after".
+const SOURCE_IMAGE = '/images/dental_after_smile_1786464389897.jpg';
 
 export const BeforeAfterSection: React.FC = () => {
+  const { t } = useI18n();
+  const reduceMotion = useReducedMotion();
   const [sliderPosition, setSliderPosition] = useState(50);
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const beforeImage = '/images/dental_before_smile_1786464368134.jpg';
-  const afterImage = '/images/dental_after_smile_1786464389897.jpg';
-
-  const updatePositionFromEvent = (clientX: number) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
+  const updatePositionFromEvent = useCallback((clientX: number) => {
+    const el = containerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
     const x = Math.max(0, Math.min(clientX - rect.left, rect.width));
-    const percent = Math.max(0, Math.min(100, (x / rect.width) * 100));
-    setSliderPosition(percent);
-  };
+    setSliderPosition(Math.max(2, Math.min(98, (x / rect.width) * 100)));
+  }, []);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     setIsDragging(true);
@@ -28,115 +35,147 @@ export const BeforeAfterSection: React.FC = () => {
     updatePositionFromEvent(e.clientX);
   };
 
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+  const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
     setIsDragging(false);
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
   };
 
-  return (
-    <section id="smile-transformations-section" className="py-16 md:py-24 bg-slate-50/50 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Editorial Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs font-bold uppercase tracking-widest text-blue-600 block mb-2">
-            SMILE TRANSFORMATIONS
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight font-sans mb-3">
-            Creating Confident Smiles
-          </h2>
-          <p className="text-slate-600 text-sm sm:text-base">
-            Drag the comparison slider to see the difference modern cosmetic dentistry and whitening make.
-          </p>
-        </div>
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowLeft') setSliderPosition(p => Math.max(2, p - 4));
+    if (e.key === 'ArrowRight') setSliderPosition(p => Math.min(98, p + 4));
+    if (e.key === 'Home') setSliderPosition(2);
+    if (e.key === 'End') setSliderPosition(98);
+  };
 
-        {/* Large Cinematic Container */}
-        <div className="max-w-4xl mx-auto bg-white rounded-[32px] border border-slate-200/80 p-5 sm:p-8 shadow-xl shadow-slate-900/5 space-y-6">
-          
+  return (
+    <section id="smile-transformations-section" className="relative bg-slate-50/50 py-16 md:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <motion.div
+          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ type: 'spring', stiffness: 240, damping: 28 }}
+          className="mx-auto mb-12 max-w-2xl text-center"
+        >
+          <span className="mb-2 block text-xs font-bold uppercase tracking-widest text-blue-600">
+            {t('before.eyebrow')}
+          </span>
+          <h2 className="mb-3 font-sans text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            {t('before.title')}
+          </h2>
+          <p className="text-sm text-slate-600 sm:text-base">{t('before.copy')}</p>
+        </motion.div>
+
+        <motion.div
+          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 32, filter: 'blur(8px)' }}
+          whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ type: 'spring', stiffness: 220, damping: 28 }}
+          className="mx-auto max-w-4xl space-y-6 rounded-[32px] border border-slate-200/80 bg-white p-5 shadow-xl shadow-slate-900/5 sm:p-8"
+        >
           <div className="flex items-center justify-between px-2">
             <div>
-              <h3 className="font-bold text-slate-900 text-lg">Porcelain Veneers & Laser Whitening</h3>
-              <p className="text-xs text-slate-500 font-medium">Actual SmiLab Patient Case Study</p>
+              <h3 className="text-lg font-bold text-slate-900">Porcelain Veneers & Laser Whitening</h3>
+              <p className="text-xs font-medium text-slate-500">{t('before.caseStudy')}</p>
             </div>
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold">
-              <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-              <span>Verified Clinical Result</span>
+            <div className="flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+              <Sparkles className="h-3.5 w-3.5 text-blue-600" />
+              <span>{t('before.verified')}</span>
             </div>
           </div>
 
-          {/* Interactive Drag Container with Pointer Capture */}
+          {/* Interactive comparison — AFTER base, BEFORE clipped overlay, same geometry */}
           <div
             ref={containerRef}
-            className="relative h-72 sm:h-[420px] rounded-[24px] overflow-hidden cursor-ew-resize select-none border border-slate-200 touch-none"
+            role="slider"
+            tabIndex={0}
+            aria-label={`${t('before.before')} / ${t('before.after')}`}
+            aria-valuenow={Math.round(sliderPosition)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            onKeyDown={handleKeyDown}
+            className="relative h-72 cursor-ew-resize select-none overflow-hidden rounded-[24px] border border-slate-200 touch-none focus-visible:outline-2 focus-visible:outline-blue-600 sm:h-[420px]"
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
           >
-            {/* After Image (Full Container) */}
+            {/* AFTER — base layer, untouched clinical result */}
             <img
-              src={afterImage}
-              alt="After Dental Smile Restoration"
-              className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+              src={SOURCE_IMAGE}
+              alt={t('before.after')}
+              draggable={false}
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover"
               referrerPolicy="no-referrer"
             />
-            <div className="absolute top-4 right-4 bg-slate-900/80 backdrop-blur-md text-white px-3.5 py-1 rounded-full text-xs font-bold tracking-wider">
-              AFTER
+            <div className="absolute right-4 top-4 rounded-full bg-slate-900/80 px-3.5 py-1 text-xs font-bold tracking-wider text-white backdrop-blur-md">
+              {t('before.after')}
             </div>
 
-            {/* Before Image (Clipped Overlay) */}
-            <div
-              className="absolute top-0 left-0 bottom-0 overflow-hidden pointer-events-none"
-              style={{ width: `${sliderPosition}%` }}
-            >
-              <div
-                className="relative h-full"
-                style={{ width: containerRef.current ? containerRef.current.clientWidth : '100%' }}
-              >
+            {/* BEFORE — clipped layer: IDENTICAL image + localized teeth tint only */}
+            <div className="pointer-events-none absolute bottom-0 left-0 top-0 overflow-hidden" style={{ width: `${sliderPosition}%` }}>
+              {/* Inner restores full-container geometry so both layers stay pixel-aligned on any resize */}
+              <div className="relative h-full" style={{ width: `${sliderPosition > 0 ? (100 / sliderPosition) * 100 : 100}%` }}>
                 <img
-                  src={beforeImage}
-                  alt="Before Dental Treatment"
-                  className="absolute top-0 left-0 h-full w-full object-cover max-w-none"
+                  src={SOURCE_IMAGE}
+                  alt={t('before.before')}
+                  draggable={false}
+                  className="absolute left-0 top-0 h-full w-full max-w-none object-cover"
                   referrerPolicy="no-referrer"
                 />
+                {/* Localized "before" tint: feathered mask confined to the teeth band.
+                    Gums, lips and lighting outside the mask stay pixel-identical.
+                    No full-image yellow filter is applied. */}
+                <div
+                  aria-hidden="true"
+                  className="absolute"
+                  style={{
+                    left: '6%',
+                    right: '6%',
+                    top: '26%',
+                    bottom: '20%',
+                    backdropFilter: 'sepia(0.55) saturate(1.5) hue-rotate(-12deg) brightness(0.95) contrast(0.97)',
+                    WebkitBackdropFilter: 'sepia(0.55) saturate(1.5) hue-rotate(-12deg) brightness(0.95) contrast(0.97)',
+                    background: 'rgba(196, 148, 44, 0.16)',
+                    mixBlendMode: 'multiply',
+                    borderRadius: '48% 48% 46% 46% / 34% 34% 38% 38%',
+                    maskImage: 'radial-gradient(ellipse 62% 58% at 50% 50%, black 52%, transparent 76%)',
+                    WebkitMaskImage: 'radial-gradient(ellipse 62% 58% at 50% 50%, black 52%, transparent 76%)',
+                  }}
+                />
               </div>
-              <div className="absolute top-4 left-4 bg-slate-900/80 backdrop-blur-md text-white px-3.5 py-1 rounded-full text-xs font-bold tracking-wider">
-                BEFORE
+              <div className="absolute left-4 top-4 rounded-full bg-slate-900/80 px-3.5 py-1 text-xs font-bold tracking-wider text-white backdrop-blur-md">
+                {t('before.before')}
               </div>
             </div>
 
-            {/* Draggable Divider Line & Knob */}
-            <div
-              className="absolute top-0 bottom-0 w-1 bg-white shadow-2xl z-20 pointer-events-none"
-              style={{ left: `${sliderPosition}%` }}
-            >
-              <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white text-blue-600 shadow-2xl border-2 border-blue-600 flex items-center justify-center">
-                <ArrowLeftRight className="w-4 h-4" />
+            {/* Divider + draggable handle (44px touch target) */}
+            <div className="pointer-events-none absolute bottom-0 top-0 z-20 w-0.5 bg-white shadow-2xl" style={{ left: `${sliderPosition}%` }}>
+              <div className="absolute top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-blue-600 bg-white text-blue-600 shadow-2xl">
+                <ArrowLeftRight className="h-4 w-4" />
               </div>
             </div>
           </div>
 
-          {/* Treatment Metadata */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100 text-center">
-            <div className="p-3 bg-slate-50/80 rounded-2xl">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Treatment</span>
-              <strong className="text-xs sm:text-sm text-slate-800 font-bold">Porcelain Veneers</strong>
-            </div>
-            <div className="p-3 bg-slate-50/80 rounded-2xl">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Duration</span>
-              <strong className="text-xs sm:text-sm text-slate-800 font-bold">2–3 visits</strong>
-            </div>
-            <div className="p-3 bg-slate-50/80 rounded-2xl">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Result</span>
-              <strong className="text-xs sm:text-sm text-slate-800 font-bold">Natural Brighter Smile</strong>
-            </div>
+          <div className="grid grid-cols-1 gap-4 border-t border-slate-100 pt-2 text-center sm:grid-cols-3">
+            {[
+              [t('before.treatment'), 'Porcelain Veneers'],
+              [t('before.duration'), '2–3 visits'],
+              [t('before.result'), 'Natural Brighter Smile'],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-2xl bg-slate-50/80 p-3">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">{label}</span>
+                <strong className="text-xs font-bold text-slate-800 sm:text-sm">{value}</strong>
+              </div>
+            ))}
           </div>
-
-        </div>
-
+          <p className="px-2 text-center text-[11px] text-slate-400">
+            {t('before.before')} / {t('before.after')}: same photograph — only the teeth shading is adjusted in the “before” view.
+          </p>
+        </motion.div>
       </div>
     </section>
   );
 };
-

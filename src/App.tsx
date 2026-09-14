@@ -16,6 +16,7 @@ import { Footer } from './components/Footer';
 import { AppointmentModal } from './components/AppointmentModal';
 import { AiAssistantModal } from './components/AiAssistantModal';
 import { AuthModal } from './components/AuthModal';
+import { PageLoader } from './components/PageLoader';
 import { AdminDashboard } from './admin/AdminDashboard';
 import { PatientPortalPage } from './pages/PatientPortalPage';
 
@@ -49,6 +50,9 @@ function AppContent() {
 
   const [bookingDoctorId, setBookingDoctorId] = useState<string | undefined>();
   const [bookingServiceId, setBookingServiceId] = useState<string | undefined>();
+  const [bookingDate, setBookingDate] = useState<string | undefined>();
+  const [bookingTime, setBookingTime] = useState<string | undefined>();
+  const [pageReady, setPageReady] = useState(false);
 
   // Data loaded from server (seeded with the same demo data the API serves so
   // the homepage sections always have content even if a fetch fails)
@@ -81,9 +85,21 @@ function AppContent() {
       .finally(() => setLoadingData(false));
   }, []);
 
-  const handleOpenBooking = (docId?: string, srvId?: string) => {
-    setBookingDoctorId(docId);
-    setBookingServiceId(srvId);
+  const handleOpenBooking = (
+    docIdOrPrefill?: string | { doctorId?: string; serviceId?: string; date?: string; time?: string },
+    srvId?: string,
+  ) => {
+    if (docIdOrPrefill && typeof docIdOrPrefill === 'object') {
+      setBookingDoctorId(docIdOrPrefill.doctorId);
+      setBookingServiceId(docIdOrPrefill.serviceId);
+      setBookingDate(docIdOrPrefill.date);
+      setBookingTime(docIdOrPrefill.time);
+    } else {
+      setBookingDoctorId(typeof docIdOrPrefill === 'string' ? docIdOrPrefill : undefined);
+      setBookingServiceId(srvId);
+      setBookingDate(undefined);
+      setBookingTime(undefined);
+    }
     setIsBookingOpen(true);
   };
 
@@ -210,7 +226,7 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-white text-slate-900 font-sans flex flex-col selection:bg-blue-500 selection:text-white">
-      
+      {!pageReady && <PageLoader onDone={() => setPageReady(true)} />}
       {/* Floating Navigation Bar */}
       <Navbar
         activeView={activeView}
@@ -322,6 +338,8 @@ function AppContent() {
         services={services}
         initialDoctorId={bookingDoctorId}
         initialServiceId={bookingServiceId}
+        initialDate={bookingDate}
+        initialTime={bookingTime}
       />
 
       {/* Gemini AI Triage Modal */}
