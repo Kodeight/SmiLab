@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform, useInView } from 'motion/react';
-import { ArrowRight, Award, CalendarCheck, HeartPulse, Sparkles, Star, Users } from 'lucide-react';
+import { ArrowRight, Award, CalendarCheck, HeartPulse, Star, Users } from 'lucide-react';
 import type { DentalService, Doctor } from '../types';
 import { useI18n } from '../i18n';
 import { HeroBookingWidget, type BookingPrefill } from './HeroBookingWidget';
@@ -34,8 +34,8 @@ function useCountUp(target: number, start: boolean, duration = 1400) {
   return value;
 }
 
-const StatItem: React.FC<{ target: number; suffix: string; label: string; Icon: React.ElementType; index: number; started: boolean }> = ({
-  target, suffix, label, Icon, index, started,
+const StatItem: React.FC<{ target: number; suffix: string; label: string; Icon: React.ElementType; tint: string; index: number; started: boolean }> = ({
+  target, suffix, label, Icon, tint, index, started,
 }) => {
   const reduceMotion = useReducedMotion();
   const value = useCountUp(target, started, 1200 + index * 150);
@@ -51,7 +51,7 @@ const StatItem: React.FC<{ target: number; suffix: string; label: string; Icon: 
         initial={reduceMotion ? false : { scale: 0.7 }}
         animate={started ? { scale: 1 } : {}}
         transition={{ type: 'spring', stiffness: 400, damping: 20, delay: 0.1 + index * 0.08 }}
-        className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-blue-50 text-blue-600"
+        className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl ${tint}`}
       >
         <Icon className="h-5 w-5" />
       </motion.span>
@@ -83,13 +83,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
   };
 
   const avatarSources = doctors.slice(0, 5).map(d => d.avatar).filter(Boolean);
+  // Real portrait photos for any empty slot (never initial-letter placeholders).
+  const FALLBACK_PFPS = [
+    '/images/remote/photo-1494790108377-be9c29b29330.jpg',
+    '/images/remote/photo-1507003211169-0a1dd7228f2d.jpg',
+    '/images/remote/photo-1534528741775-53994a69daeb.jpg',
+    '/images/remote/photo-1517841905240-472988babdf9.jpg',
+  ];
+  const heroAvatars = Array.from(
+    { length: 5 },
+    (_, i) => avatarSources[i] || FALLBACK_PFPS[i % FALLBACK_PFPS.length],
+  );
   const statsRef = useRef<HTMLDivElement>(null);
   const statsInView = useInView(statsRef, { once: true, margin: '-40px' });
   const stats = [
-    { target: 2000, suffix: '+', label: t('hero.stat1'), icon: Users },
-    { target: 15, suffix: '+', label: t('hero.stat2'), icon: Award },
-    { target: 12500, suffix: '+', label: t('hero.stat3'), icon: CalendarCheck },
-    { target: 98, suffix: '%', label: t('hero.stat4'), icon: HeartPulse },
+    { target: 2000, suffix: '+', label: t('hero.stat1'), icon: Users, tint: 'bg-blue-50 text-blue-600' },
+    { target: 15, suffix: '+', label: t('hero.stat2'), icon: Award, tint: 'bg-sky-50 text-sky-600' },
+    { target: 12500, suffix: '+', label: t('hero.stat3'), icon: CalendarCheck, tint: 'bg-emerald-50 text-emerald-600' },
+    { target: 98, suffix: '%', label: t('hero.stat4'), icon: HeartPulse, tint: 'bg-violet-50 text-violet-600' },
   ];
 
   // Cinematic sequence starts as the loader dissolves (~1.3s).
@@ -112,16 +123,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
           transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1], delay: 1.15 }}
           className="absolute inset-0"
         >
-          <img
+          <motion.img
             src="/hero.webp"
             alt=""
             fetchPriority="high"
             className="h-full w-full object-cover"
-            style={{ objectPosition: '68% 22%' }}
+            style={{ objectPosition: '63% 20%' }}
+            animate={prefersReducedMotion ? undefined : { scale: [1, 1.06, 1] }}
+            transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
           />
         </motion.div>
-        {/* Readability: clean light space on the left, gentle floor fade */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#F8FAFC] via-[#F8FAFC]/82 via-40% to-transparent" />
+        {/* Readability: clean light space on the left, image breathes on the right */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#F8FAFC] via-[#F8FAFC]/45 via-30% to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#F8FAFC] via-transparent to-[#F8FAFC]/30" />
         {!prefersReducedMotion && (
           <div
@@ -145,16 +158,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
         <div className="grid items-center gap-8 lg:grid-cols-12">
           {/* LEFT — headline column over clean light space */}
           <motion.div variants={container} initial="hidden" animate="show" className="max-w-2xl lg:col-span-6">
-            <motion.div
-              variants={fadeBlurUp}
-              className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/70 px-4 py-2 text-xs font-bold text-slate-700 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.15)] backdrop-blur-xl"
-            >
-              <span className="grid h-5 w-5 place-items-center rounded-full bg-blue-600/10 text-blue-600">
-                <Sparkles className="h-3 w-3" />
-              </span>
-              {t('hero.trust')}
-            </motion.div>
-
             <motion.h1
               variants={fadeBlurUp}
               className="mt-5 text-[clamp(2.6rem,5.2vw,4.9rem)] font-black leading-[1.02] tracking-[-0.04em] text-slate-950"
@@ -170,23 +173,35 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
             <motion.div variants={fadeBlurUp} className="mt-6 flex flex-wrap items-center gap-3">
               <button onClick={() => onOpenBooking()} className="apple-btn-primary inline-flex min-h-12 items-center gap-2 px-7 text-sm">
                 {t('hero.primary')}
-                <span className="grid h-6 w-6 place-items-center rounded-full bg-white/25">
+                <motion.span
+                  className="grid h-6 w-6 place-items-center rounded-full bg-white/25"
+                  animate={prefersReducedMotion ? undefined : { x: [0, 4, 0] }}
+                  transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+                >
                   <ArrowRight className="h-3.5 w-3.5" />
-                </span>
+                </motion.span>
               </button>
             </motion.div>
 
             <motion.div variants={fadeBlurUp} className="mt-7 flex items-center gap-4">
               <div className="flex -space-x-3">
-                {Array.from({ length: 5 }).map((_, i) =>
-                  avatarSources[i] ? (
-                    <img key={i} src={avatarSources[i]} alt="SmiLab patient" referrerPolicy="no-referrer" loading="lazy" className="h-10 w-10 rounded-full border-2 border-white object-cover shadow-sm" />
-                  ) : (
-                    <span key={i} className="grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-gradient-to-br from-blue-100 to-sky-200 text-[11px] font-black text-blue-700 shadow-sm" aria-hidden="true">
-                      {(doctors[i]?.firstName?.[0] || doctors[i]?.name?.[0] || 'S').toUpperCase()}
-                    </span>
-                  ),
-                )}
+                {heroAvatars.map((src, i) => (
+                  <img
+                    key={i}
+                    src={src}
+                    alt="SmiLab patient"
+                    referrerPolicy="no-referrer"
+                    loading="lazy"
+                    onError={e => {
+                      const el = e.currentTarget;
+                      if (!el.dataset.fbk) {
+                        el.dataset.fbk = '1';
+                        el.src = FALLBACK_PFPS[(i + 1) % FALLBACK_PFPS.length];
+                      }
+                    }}
+                    className="h-10 w-10 rounded-full border-2 border-white object-cover shadow-sm"
+                  />
+                ))}
               </div>
               <div>
                 <div className="flex gap-0.5 text-amber-400" aria-label="5 star rating">
@@ -210,15 +225,21 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
               <div className="absolute inset-0 bg-gradient-to-t from-white/25 via-transparent to-transparent" aria-hidden="true" />
             </motion.div>
 
-            {/* Desktop widget: low-right, clear of her face */}
+            {/* Desktop widget: low-right, clear of her face, gently floating */}
             <motion.div
               initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 32, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ type: 'spring', stiffness: 220, damping: 26, delay: 1.9 }}
               className="mt-4 flex justify-start lg:mt-0 lg:justify-end lg:pt-24"
-              style={prefersReducedMotion ? undefined : { transform: `translate(${pointer.x * 6}px, ${pointer.y * 6}px)` }}
             >
-              <HeroBookingWidget doctors={doctors} services={services} onBook={prefill => onOpenBooking(prefill)} />
+              <div style={prefersReducedMotion ? undefined : { transform: `translate(${pointer.x * 6}px, ${pointer.y * 6}px)` }}>
+                <motion.div
+                  animate={prefersReducedMotion ? undefined : { y: [0, -9, 0] }}
+                  transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+                >
+                  <HeroBookingWidget doctors={doctors} services={services} onBook={prefill => onOpenBooking(prefill)} />
+                </motion.div>
+              </div>
             </motion.div>
           </div>
         </div>
@@ -234,7 +255,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
           <div className="rounded-[28px] border border-white/80 bg-white/75 p-3 shadow-[0_24px_60px_-28px_rgba(15,23,42,0.25)] backdrop-blur-2xl sm:p-4">
             <div className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-0">
               {stats.map((stat, i) => (
-                <StatItem key={stat.label} target={stat.target} suffix={stat.suffix} label={stat.label} Icon={stat.icon} index={i} started={statsInView} />
+                <StatItem key={stat.label} target={stat.target} suffix={stat.suffix} label={stat.label} Icon={stat.icon} tint={stat.tint} index={i} started={statsInView} />
               ))}
             </div>
           </div>

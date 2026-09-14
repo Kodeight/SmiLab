@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowRight, CalendarCheck } from 'lucide-react';
+import { ArrowRight, CalendarCheck, CalendarDays } from 'lucide-react';
 import type { DentalService, Doctor } from '../types';
 import { useI18n } from '../i18n';
 
@@ -86,10 +86,17 @@ export const HeroBookingWidget: React.FC<HeroBookingWidgetProps> = ({ doctors, s
       role="form"
       aria-label={`${t('hero.widgetTitle1')} ${t('hero.widgetTitle2')}`}
     >
-      <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
-        {t('hero.widgetTitle1')}
-      </p>
-      <h3 className="mt-1 text-2xl font-black tracking-tight text-slate-950">{t('hero.widgetTitle2')}</h3>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+            {t('hero.widgetTitle1')}
+          </p>
+          <h3 className="mt-1 text-2xl font-black tracking-tight text-slate-950">{t('hero.widgetTitle2')}</h3>
+        </div>
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-600 text-white shadow-lg shadow-blue-600/30">
+          <CalendarDays className="h-5 w-5" />
+        </span>
+      </div>
 
       <div className="mt-4 space-y-3">
         <label className="widget-field">
@@ -103,7 +110,7 @@ export const HeroBookingWidget: React.FC<HeroBookingWidgetProps> = ({ doctors, s
           />
         </label>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
           <label className="widget-field">
             {t('hero.widgetTime')}
             <select value={time} onChange={e => setTime(e.target.value)} className="min-h-11">

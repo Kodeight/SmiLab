@@ -202,11 +202,15 @@
   border: 1px solid rgba(226, 232, 240, 0.8);
   border-radius: 14px;
   padding: 10px 12px;
+  padding-right: 2.25rem;
   font-size: 13px;
   font-weight: 600;
   color: #1e293b;
   outline: none;
   transition: all 0.2s ease;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 .widget-field select:focus,
