@@ -1,35 +1,53 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 
 /**
- * Premium SmiLab startup sequence — intentionally visible (~1400ms):
+ * Premium SmiLab startup sequence — lasts until the page is actually
+ * loaded (minimum ~1.5s so it's always perceptible, hard cap ~3.2s):
  * light backdrop → logo fades/scales in → blue glow ring → brief hold
  * → homepage reveals as the loader dissolves. No spinner.
  */
+const MIN_MS = 2000;
+const CAP_MS = 4200;
+
 export const PageLoader: React.FC<{ onDone?: () => void }> = ({ onDone }) => {
   const [visible, setVisible] = useState(true);
   const [stage, setStage] = useState(0);
+  const doneRef = useRef(onDone);
+  doneRef.current = onDone;
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) {
       const t = window.setTimeout(() => {
         setVisible(false);
-        onDone?.();
+        doneRef.current?.();
       }, 200);
       return () => window.clearTimeout(t);
     }
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      setVisible(false);
+      doneRef.current?.();
+    };
     const timers = [
       window.setTimeout(() => setStage(1), 120), // logo in
       window.setTimeout(() => setStage(2), 480), // glow ring
-      window.setTimeout(() => setStage(3), 1050), // hold + reveal
+      window.setTimeout(() => setStage(3), 1350), // hold
+      // Dissolve only once the page fully loaded (min display first).
       window.setTimeout(() => {
-        setVisible(false);
-        onDone?.();
-      }, 1400), // dissolve
+        if (document.readyState === 'complete') finish();
+        else window.addEventListener('load', finish, { once: true });
+      }, MIN_MS),
+      window.setTimeout(finish, CAP_MS), // hard cap
     ];
-    return () => timers.forEach(clearTimeout);
-  }, [onDone]);
+    return () => {
+      timers.forEach(clearTimeout);
+      window.removeEventListener('load', finish);
+    };
+  }, []);
 
   return (
     <AnimatePresence>
@@ -67,7 +85,7 @@ export const PageLoader: React.FC<{ onDone?: () => void }> = ({ onDone }) => {
                 className="h-full w-full origin-left rounded-full bg-blue-600"
                 initial={{ scaleX: 0 }}
                 animate={stage >= 1 ? { scaleX: stage >= 3 ? 1 : 0.7 } : {}}
-                transition={{ duration: stage >= 3 ? 0.35 : 0.9, ease: 'easeInOut' }}
+                transition={{ duration: stage >= 3 ? 0.6 : 0.9, ease: 'easeInOut' }}
               />
             </motion.div>
           </div>
