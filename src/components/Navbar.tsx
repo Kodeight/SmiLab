@@ -10,6 +10,8 @@ interface NavbarProps {
   onNavigate: (view: string) => void;
   onOpenBooking: () => void;
   onOpenAuthModal: (tab?: 'login' | 'signup' | 'forgot' | 'activate') => void;
+  /** Gated by the page loader — navbar drops in as the loader dissolves. */
+  ready?: boolean;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -18,6 +20,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onNavigate,
   onOpenBooking,
   onOpenAuthModal,
+  ready = true,
 }) => {
   const { user, isAuthenticated, isPatient, isAdminOrStaff, logout } = useAuth();
   const { t, locale, setLocale } = useI18n();
@@ -58,7 +61,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           type="button"
           aria-pressed={locale === item}
           onClick={() => setLocale(item)}
-          className={`min-h-8 px-3 rounded-full text-[11px] font-bold transition-all ${locale === item ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'} ${compact ? 'flex-1' : ''}`}
+          className={`min-h-7 px-2.5 rounded-full text-[10px] font-bold transition-all ${locale === item ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'} ${compact ? 'flex-1' : ''}`}
         >
           {item.toUpperCase()}
         </button>
@@ -79,17 +82,17 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <motion.header
       initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -18, filter: 'blur(8px)' }}
-      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-      transition={reduceMotion ? { duration: 0.2 } : { type: 'spring', stiffness: 220, damping: 28, delay: 1.45 }}
+      animate={ready ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
+      transition={reduceMotion ? { duration: 0.2 } : { type: 'spring', stiffness: 220, damping: 28, delay: 0.15 }}
       className="fixed top-3 sm:top-5 left-0 right-0 z-50 px-3 pointer-events-none"
     >      <div
-        className={`pointer-events-auto mx-auto max-w-6xl rounded-full border border-white/70 bg-white/70 shadow-[0_18px_50px_rgba(15,23,42,.10)] backdrop-blur-2xl transition-all duration-300 ${
-          compressed ? 'px-3 py-2 bg-white/86 scale-[.985]' : 'px-4 py-3'
+        className={`pointer-events-auto mx-auto max-w-6xl rounded-full border border-white/70 bg-white/85 shadow-[0_18px_50px_rgba(15,23,42,.10)] backdrop-blur-[28px] saturate-150 transition-all duration-300 ${
+          compressed ? 'px-3 py-1 bg-white/90 scale-[.985]' : 'px-3 py-1.5'
         }`}
       >
         <div className="flex items-center justify-between gap-3">
           <button onClick={() => go('home')} className="flex items-center gap-2.5 rounded-full pr-2 text-left">
-            <img src="/smilab.png" alt="SmiLab" className="h-16 w-auto object-contain sm:h-20" />
+            <img src="/smilab.png" alt="SmiLab" className="h-9 w-auto object-contain sm:h-10" />
           </button>
 
           <nav className="hidden lg:flex items-center gap-1">
@@ -109,16 +112,16 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <div className="hidden md:flex items-center gap-2">
             <LanguageSwitch />
-            <button onClick={onOpenBooking} className="h-10 shrink-0 whitespace-nowrap px-4 rounded-full bg-blue-600 text-white text-sm font-bold shadow-lg shadow-blue-600/25 active:scale-95 transition-all">
+            <button onClick={onOpenBooking} className="h-8 shrink-0 whitespace-nowrap px-3.5 rounded-full bg-blue-600 text-white text-[13px] font-bold shadow-lg shadow-blue-600/25 active:scale-95 transition-all">
               <span className="inline-flex items-center gap-2"><Calendar className="w-4 h-4" />{t('nav.book')}</span>
             </button>
             {!isAuthenticated ? (
-              <button onClick={() => onOpenAuthModal('login')} className="h-10 w-10 shrink-0 rounded-full bg-white text-slate-800 grid place-items-center border border-slate-200 hover:border-blue-200" aria-label={t('nav.login')}>
+              <button onClick={() => onOpenAuthModal('login')} className="h-8 w-8 shrink-0 rounded-full bg-white text-slate-800 grid place-items-center border border-slate-200 hover:border-blue-200" aria-label={t('nav.login')}>
                 <LogIn className="w-4 h-4" />
               </button>
             ) : (
               <div className="relative">
-                <button onClick={() => setUserDropdownOpen(v => !v)} className="min-h-10 px-2.5 rounded-full bg-white border border-slate-200 flex items-center gap-2 text-sm font-bold">
+                <button onClick={() => setUserDropdownOpen(v => !v)} className="min-h-8 px-2.5 rounded-full bg-white border border-slate-200 flex items-center gap-2 text-sm font-bold">
                   <span className="w-7 h-7 rounded-full bg-blue-600 text-white grid place-items-center">{user?.firstName?.[0] || 'U'}</span>
                   <ChevronDown className="w-4 h-4 text-slate-400" />
                 </button>
@@ -141,7 +144,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => setMobileMenuOpen(v => !v)}
             whileTap={reduceMotion ? undefined : { scale: 0.9 }}
             transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-            className="md:hidden min-h-11 min-w-11 rounded-full bg-white/75 text-slate-800 grid place-items-center border border-white"
+            className="md:hidden h-10 w-10 rounded-full bg-white/75 text-slate-800 grid place-items-center border border-white"
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileMenuOpen}
           >

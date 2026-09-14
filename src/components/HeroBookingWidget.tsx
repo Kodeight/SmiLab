@@ -88,7 +88,7 @@ export const HeroBookingWidget: React.FC<HeroBookingWidgetProps> = ({ doctors, s
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+          <p className="widget-eyebrow">
             {t('hero.widgetTitle1')}
           </p>
           <h3 className="mt-1.5 text-[26px] font-extrabold leading-none tracking-tight text-slate-900">{t('hero.widgetTitle2')}</h3>

@@ -219,6 +219,18 @@
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
+/* Widget eyebrow — Apple skill typography: platform system face for small
+   UI text (optical sizing/tracking built in), slightly positive tracking,
+   semibold weight for vibrancy over glass. Distinct from display headings. */
+.widget-eyebrow {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #64748b;
+}
+
 /* Shared premium select: custom chevron, comfortable 40px right padding.
    Used by EVERY appointment dropdown (hero widget + booking modal) so the
    chevron never hugs the edge. Date inputs stay native (picker UI). */

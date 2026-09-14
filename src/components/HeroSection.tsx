@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform, useInView } from 'motion/react';
 import { ArrowRight, Award, CalendarCheck, HeartPulse, Star, Users } from 'lucide-react';
 import type { DentalService, Doctor } from '../types';
@@ -69,6 +69,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
   const { t } = useI18n();
   const prefersReducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
+  // Failsafe: entrances must play even if the loader signal ever stalls.
+  const [forceOn, setForceOn] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setForceOn(true), 4500);
+    return () => window.clearTimeout(t);
+  }, []);
+  const on = active || forceOn;
 
   // Scroll-linked: background drifts slower than foreground (subtle).
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end start'] });
@@ -121,7 +128,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
       <motion.div style={{ y: bgY }} className="absolute inset-0 hidden lg:block" aria-hidden="true">
         <motion.div
           initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0.55, scale: 1.06, filter: 'blur(20px)' }}
-          animate={active ? { opacity: 1, scale: 1, filter: 'blur(0px)' } : {}}
+          animate={on ? { opacity: 1, scale: 1, filter: 'blur(0px)' } : {}}
           transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1], delay: 0.05 }}
           className="absolute inset-0"
         >
@@ -131,7 +138,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
             fetchPriority="high"
             className="h-full w-full object-cover"
             style={{ objectPosition: '60% 20%' }}
-            animate={active && !prefersReducedMotion ? { scale: [1, 1.03, 1] } : undefined}
+            animate={on && !prefersReducedMotion ? { scale: [1, 1.03, 1] } : undefined}
             transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
           />
         </motion.div>
@@ -159,7 +166,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
       >
         <div className="grid items-center gap-8 lg:grid-cols-12">
           {/* LEFT — headline column over clean light space */}
-          <motion.div variants={container} initial="hidden" animate={active ? 'show' : 'hidden'} className="max-w-2xl lg:col-span-6">
+          <motion.div variants={container} initial="hidden" animate={on ? 'show' : 'hidden'} className="max-w-2xl lg:col-span-6">
             <motion.h1
               variants={fadeBlurUp}
               className="mt-5 text-[clamp(2.6rem,5.2vw,4.9rem)] font-black leading-[1.02] tracking-[-0.04em] text-slate-950"
@@ -219,7 +226,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
             {/* Mobile inline image (order: after social proof, before widget) */}
             <motion.div
               initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, filter: 'blur(16px)' }}
-              animate={active ? { opacity: 1, scale: 1, filter: 'blur(0px)' } : {}}
+              animate={on ? { opacity: 1, scale: 1, filter: 'blur(0px)' } : {}}
               transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.45 }}
               className="relative overflow-hidden rounded-[28px] shadow-[0_32px_64px_-28px_rgba(15,23,42,0.4)] lg:hidden"
             >
@@ -230,7 +237,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
             {/* Desktop widget: low-right, clear of her face, gently floating */}
             <motion.div
               initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 32, scale: 0.96 }}
-              animate={active ? { opacity: 1, y: 0, scale: 1 } : {}}
+              animate={on ? { opacity: 1, y: 0, scale: 1 } : {}}
               transition={{ type: 'spring', stiffness: 220, damping: 26, delay: 0.7 }}
               className="mt-4 flex justify-start lg:mt-0 lg:justify-end lg:pt-24"
             >
@@ -250,14 +257,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
         <motion.div
           ref={statsRef}
           initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 26, filter: 'blur(8px)' }}
-          animate={statsInView && active ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
+          animate={statsInView && on ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
           transition={{ type: 'spring', stiffness: 230, damping: 27 }}
           className="relative z-10 mt-8"
         >
           <div className="rounded-[28px] border border-white/80 bg-white/75 p-3 shadow-[0_24px_60px_-28px_rgba(15,23,42,0.25)] backdrop-blur-2xl sm:p-4">
             <div className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-0">
               {stats.map((stat, i) => (
-                <StatItem key={stat.label} target={stat.target} suffix={stat.suffix} label={stat.label} Icon={stat.icon} tint={stat.tint} index={i} started={statsInView && active} />
+                <StatItem key={stat.label} target={stat.target} suffix={stat.suffix} label={stat.label} Icon={stat.icon} tint={stat.tint} index={i} started={statsInView && on} />
               ))}
             </div>
           </div>
