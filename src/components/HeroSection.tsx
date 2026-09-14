@@ -10,6 +10,8 @@ interface HeroSectionProps {
   services: DentalService[];
   onOpenBooking: (prefill?: BookingPrefill | string, serviceId?: string) => void;
   onOpenAiAssistant?: () => void;
+  /** Gated by the page loader — entrances play as the loader dissolves. */
+  active?: boolean;
 }
 
 function useCountUp(target: number, start: boolean, duration = 1400) {
@@ -63,7 +65,7 @@ const StatItem: React.FC<{ target: number; suffix: string; label: string; Icon: 
   );
 };
 
-export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services = [], onOpenBooking }) => {
+export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services = [], onOpenBooking, active = true }) => {
   const { t } = useI18n();
   const prefersReducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
@@ -103,10 +105,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
     { target: 98, suffix: '%', label: t('hero.stat4'), icon: HeartPulse, tint: 'bg-violet-50 text-violet-600' },
   ];
 
-  // Cinematic sequence starts as the loader dissolves (~1.3s).
+  // Cinematic sequence plays as the loader dissolves.
   const container = {
     hidden: {},
-    show: { transition: { staggerChildren: prefersReducedMotion ? 0 : 0.09, delayChildren: 1.35 } },
+    show: { transition: { staggerChildren: prefersReducedMotion ? 0 : 0.09, delayChildren: 0.15 } },
   };
   const fadeBlurUp = {
     hidden: prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 24, filter: 'blur(8px)' },
@@ -119,8 +121,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
       <motion.div style={{ y: bgY }} className="absolute inset-0 hidden lg:block" aria-hidden="true">
         <motion.div
           initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0.55, scale: 1.06, filter: 'blur(20px)' }}
-          animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-          transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1], delay: 1.15 }}
+          animate={active ? { opacity: 1, scale: 1, filter: 'blur(0px)' } : {}}
+          transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1], delay: 0.05 }}
           className="absolute inset-0"
         >
           <motion.img
@@ -128,14 +130,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
             alt=""
             fetchPriority="high"
             className="h-full w-full object-cover"
-            style={{ objectPosition: '63% 20%' }}
-            animate={prefersReducedMotion ? undefined : { scale: [1, 1.06, 1] }}
+            style={{ objectPosition: '60% 20%' }}
+            animate={active && !prefersReducedMotion ? { scale: [1, 1.03, 1] } : undefined}
             transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
           />
         </motion.div>
-        {/* Readability: clean light space on the left, image breathes on the right */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#F8FAFC] via-[#F8FAFC]/45 via-30% to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#F8FAFC] via-transparent to-[#F8FAFC]/30" />
+        {/* Directional readability gradient: solid white LEFT, soft CENTER, clear RIGHT */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#F8FAFC] via-[#F8FAFC]/22 via-22% to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#F8FAFC]/50 via-transparent to-transparent" />
         {!prefersReducedMotion && (
           <div
             className="absolute h-[420px] w-[420px] rounded-full bg-blue-200/25 blur-3xl transition-transform duration-300 ease-out"
@@ -157,7 +159,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
       >
         <div className="grid items-center gap-8 lg:grid-cols-12">
           {/* LEFT — headline column over clean light space */}
-          <motion.div variants={container} initial="hidden" animate="show" className="max-w-2xl lg:col-span-6">
+          <motion.div variants={container} initial="hidden" animate={active ? 'show' : 'hidden'} className="max-w-2xl lg:col-span-6">
             <motion.h1
               variants={fadeBlurUp}
               className="mt-5 text-[clamp(2.6rem,5.2vw,4.9rem)] font-black leading-[1.02] tracking-[-0.04em] text-slate-950"
@@ -217,8 +219,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
             {/* Mobile inline image (order: after social proof, before widget) */}
             <motion.div
               initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, filter: 'blur(16px)' }}
-              animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-              transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 1.5 }}
+              animate={active ? { opacity: 1, scale: 1, filter: 'blur(0px)' } : {}}
+              transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.45 }}
               className="relative overflow-hidden rounded-[28px] shadow-[0_32px_64px_-28px_rgba(15,23,42,0.4)] lg:hidden"
             >
               <img src="/hero.webp" alt={t('hero.alt')} loading="eager" className="h-[300px] w-full object-cover object-top sm:h-[380px]" />
@@ -228,8 +230,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
             {/* Desktop widget: low-right, clear of her face, gently floating */}
             <motion.div
               initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 32, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ type: 'spring', stiffness: 220, damping: 26, delay: 1.9 }}
+              animate={active ? { opacity: 1, y: 0, scale: 1 } : {}}
+              transition={{ type: 'spring', stiffness: 220, damping: 26, delay: 0.7 }}
               className="mt-4 flex justify-start lg:mt-0 lg:justify-end lg:pt-24"
             >
               <div style={prefersReducedMotion ? undefined : { transform: `translate(${pointer.x * 6}px, ${pointer.y * 6}px)` }}>
@@ -248,14 +250,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ doctors = [], services
         <motion.div
           ref={statsRef}
           initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 26, filter: 'blur(8px)' }}
-          animate={statsInView ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
+          animate={statsInView && active ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
           transition={{ type: 'spring', stiffness: 230, damping: 27 }}
           className="relative z-10 mt-8"
         >
           <div className="rounded-[28px] border border-white/80 bg-white/75 p-3 shadow-[0_24px_60px_-28px_rgba(15,23,42,0.25)] backdrop-blur-2xl sm:p-4">
             <div className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-0">
               {stats.map((stat, i) => (
-                <StatItem key={stat.label} target={stat.target} suffix={stat.suffix} label={stat.label} Icon={stat.icon} tint={stat.tint} index={i} started={statsInView} />
+                <StatItem key={stat.label} target={stat.target} suffix={stat.suffix} label={stat.label} Icon={stat.icon} tint={stat.tint} index={i} started={statsInView && active} />
               ))}
             </div>
           </div>

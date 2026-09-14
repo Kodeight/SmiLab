@@ -563,7 +563,7 @@ const dictionaries: Record<Locale, Dictionary> = {
     'hero.alt': 'Patiente SmiLab souriante avec un sourire sain',
     'hero.trust': 'Plus de 2 000 patients satisfaits',
     'hero.title1': 'Votre sourire.',
-    'hero.title2': 'Parfaitement planifie.',
+    'hero.title2': 'Parfaitement planifié.',
     'hero.copy': 'Decouvrez des soins dentaires premium avec une technologie moderne, un traitement doux et une reservation en ligne sans effort.',
     'hero.primary': 'Prendre rendez-vous',
     'hero.secondary': 'Explorer les services',

@@ -82,23 +82,23 @@ export const HeroBookingWidget: React.FC<HeroBookingWidgetProps> = ({ doctors, s
       initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 28, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ type: 'spring', stiffness: 260, damping: 28, delay: 0.55 }}
-      className="w-full max-w-sm rounded-[28px] border border-white/80 bg-white/75 p-5 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.35)] backdrop-blur-2xl sm:p-6"
+      className="w-full max-w-sm rounded-[28px] border border-white/80 bg-white/[0.78] p-5 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.35)] backdrop-blur-2xl sm:p-6"
       role="form"
       aria-label={`${t('hero.widgetTitle1')} ${t('hero.widgetTitle2')}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">
             {t('hero.widgetTitle1')}
           </p>
-          <h3 className="mt-1 text-2xl font-black tracking-tight text-slate-950">{t('hero.widgetTitle2')}</h3>
+          <h3 className="mt-1.5 text-[26px] font-extrabold leading-none tracking-tight text-slate-900">{t('hero.widgetTitle2')}</h3>
         </div>
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-600 text-white shadow-lg shadow-blue-600/30">
           <CalendarDays className="h-5 w-5" />
         </span>
       </div>
 
-      <div className="mt-4 space-y-3">
+      <div className="mt-5 space-y-3.5">
         <label className="widget-field">
           {t('hero.widgetDate')}
           <input
@@ -113,7 +113,7 @@ export const HeroBookingWidget: React.FC<HeroBookingWidgetProps> = ({ doctors, s
         <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
           <label className="widget-field">
             {t('hero.widgetTime')}
-            <select value={time} onChange={e => setTime(e.target.value)} className="min-h-11">
+            <select value={time} onChange={e => setTime(e.target.value)} className="min-h-11 smilab-select">
               {slots.filter(s => s.isAvailable).map(s => (
                 <option key={s.time} value={s.time}>
                   {s.time}
@@ -124,7 +124,7 @@ export const HeroBookingWidget: React.FC<HeroBookingWidgetProps> = ({ doctors, s
           </label>
           <label className="widget-field">
             {t('hero.widgetDoctor')}
-            <select value={doctorId} onChange={e => setDoctorId(e.target.value)} className="min-h-11">
+            <select value={doctorId} onChange={e => setDoctorId(e.target.value)} className="min-h-11 smilab-select">
               {doctors.map(d => (
                 <option key={d.id} value={d.id}>
                   {d.name}
@@ -136,7 +136,7 @@ export const HeroBookingWidget: React.FC<HeroBookingWidgetProps> = ({ doctors, s
 
         <label className="widget-field">
           {t('hero.widgetService')}
-          <select value={serviceId} onChange={e => setServiceId(e.target.value)} className="min-h-11">
+          <select value={serviceId} onChange={e => setServiceId(e.target.value)} className="min-h-11 smilab-select">
             {services.map(s => (
               <option key={s.id} value={s.id}>
                 {localizeService(s).title || s.title}
