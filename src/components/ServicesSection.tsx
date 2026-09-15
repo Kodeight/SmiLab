@@ -47,29 +47,32 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ services, onSe
 
         <div className="grid gap-5 lg:grid-cols-[320px_1fr]">
           {/* Selector rail */}
-          <Stagger className="flex gap-2 overflow-x-auto pb-2 lg:block lg:space-y-2 lg:overflow-visible lg:pb-0" gap={0.06}>
+          <div className="relative flex flex-nowrap gap-2 overflow-x-auto pb-2 lg:block lg:space-y-2 lg:overflow-visible lg:pb-0 hidden-scrollbar">
+            <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-transparent via-white to-transparent lg:hidden" />
             {pool.map(service => {
               const loc = localizeService(service);
               const isActive = service.id === active.id;
               return (
-                <StaggerItem key={service.id} dir="left">
-                  <motion.button
-                    onClick={() => setActiveId(service.id)}
-                    onMouseEnter={() => {
-                      if (window.matchMedia('(pointer: fine)').matches) setActiveId(service.id);
-                    }}
-                    whileTap={reduce ? undefined : { scale: 0.98 }}
-                    className={`min-w-[220px] rounded-2xl px-5 py-4 text-left transition-colors lg:w-full ${
-                      isActive ? 'bg-slate-950 text-white shadow-xl' : 'bg-white text-slate-700 shadow-sm hover:bg-blue-50'
-                    }`}
-                  >
-                    <span className="block text-sm font-black">{loc.title}</span>
-                    <span className={`mt-1 block text-xs font-semibold ${isActive ? 'text-slate-300' : 'text-slate-500'}`}>{loc.category}</span>
-                  </motion.button>
-                </StaggerItem>
+                <motion.button
+                  key={service.id}
+                  onClick={() => {
+                    setActiveId(service.id);
+                    const container = document.querySelector('.service-tab-scroll');
+                    container?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                  }}
+                  onMouseEnter={() => {
+                    if (window.matchMedia('(pointer: fine)').matches) setActiveId(service.id);
+                  }}
+                  whileTap={reduce ? undefined : { scale: 0.98 }}
+                  className="min-w-[220px] rounded-2xl flex h-[44px] items-center justify-start px-5 transition-colors lg:w-full"
+                >
+                  <span className="block text-sm font-black whitespace-nowrap text-ellipsis">{loc.title}</span>
+                  <span className="block text-xs font-semibold whitespace-nowrap text-slate-500">{loc.category}</span>
+                </motion.button>
               );
             })}
-          </Stagger>
+            <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-transparent via-white to-transparent lg:hidden" />
+          </div>
 
           {/* Large featured panel */}
           <TiltCard max={2.5} className="overflow-hidden rounded-[32px] bg-white shadow-xl shadow-slate-900/5">
