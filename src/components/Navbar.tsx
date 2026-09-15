@@ -119,8 +119,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <div className="hidden md:flex items-center gap-2">
             <LanguageSwitch />
-            <button onClick={onOpenBooking} className="h-8 shrink-0 whitespace-nowrap px-3.5 rounded-full bg-blue-600 text-white text-[13px] font-bold shadow-lg shadow-blue-600/25 active:scale-95 transition-all">
-              <span className="inline-flex items-center gap-2"><Calendar className="w-4 h-4" />{t('nav.book')}</span>
+            <button onClick={onOpenBooking} className="h-8 shrink-0 whitespace-nowrap px-3.5 rounded-full bg-blue-600 text-white text-[13px] font-bold shadow-lg shadow-blue-600/25 active:scale-95 transition-all inline-flex items-center justify-center">
+              <span className="inline-flex items-center gap-2 leading-none"><Calendar className="w-4 h-4 shrink-0" />{t('nav.book')}</span>
             </button>
             {!isAuthenticated ? (
               <button onClick={() => onOpenAuthModal('login')} className="h-8 w-8 shrink-0 rounded-full bg-white text-slate-800 grid place-items-center border border-slate-200 hover:border-blue-200" aria-label={t('nav.login')}>
